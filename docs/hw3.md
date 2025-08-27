@@ -28,7 +28,7 @@ int main() {
 4. EE 317
 
 ## An Image
-![The Good](https://m.media-amazon.com/images/M/MV5BMzE4ODY3MjAtZjM0OS00YzIxLWEyZTUtNTk2MTBiMGIwMTRlXkEyXkFqcGc@._V1_.jpg)
+![The Good](https://www.slashfilm.com/img/gallery/the-good-the-bad-and-the-ugly-ending-explained/intro-1645045469.jpg)
 
 ## A Table
 [Table](https://www.simpli-home.com/products/eastwood-66-x-40-inch-rectangle-dining-table)
