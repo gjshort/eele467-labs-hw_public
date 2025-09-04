@@ -5,7 +5,7 @@ In HW-4, I created a "synchronizer" VHDL component that will take an asynchronou
 
 ## Deliverables
 
-![HW4 Waveform](docs/assets/hw-4_waveform.png)
+![HW4 Waveform](assets/hw-4_waveform.png)
 
-![HW4 Transcript](docs/assets/hw-4_transcript.png)
+![HW4 Transcript](assets/hw-4_transcript.png)
 
