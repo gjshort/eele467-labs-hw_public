@@ -51,4 +51,36 @@ begin
 		wait;
 	end process async_stim;
 
+-- Checked the expected synchronized output waveform
+	check_output : process
+	begin
+
+		wait until rising_edge(clk_tb);
+		wait for 1 ns;
+		assert_eq(sync_tb, '0', "0 at first clock edge");
+
+		wait until rising_edge(clk_tb);
+		wait for 1 ns;
+		assert_eq(sync_tb, '0', "0 at second clock edge");
+
+		wait until rising_edge(clk_tb);
+		wait for 1 ns;
+		assert_eq(sync_tb, '1', "1 at third clock edge");
+
+		wait until rising_edge(clk_tb);
+		wait for 1 ns;
+		assert_eq(sync_tb, '1', "1 at fourth clock edge");
+
+		wait until rising_edge(clk_tb);
+		wait for 1 ns;
+		assert_eq(sync_tb, '0', "0 at fifth clock edge");
+
+		-- run for extra clock cycle for waveform viewing ease
+		wait until rising_edge(clk_tb);
+		wait for 1 ns;
+		
+		-- Tell sim to stop
+		std.env.finish;
+	end process check_output;
+
 end architecture;
