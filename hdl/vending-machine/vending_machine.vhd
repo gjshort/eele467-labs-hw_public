@@ -1,3 +1,11 @@
+-----------------------------------------
+--
+-- EELE 467 HW-5. Vending Machine FSM
+--
+-- Griffin Short
+--
+-----------------------------------------
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -34,5 +42,8 @@ begin
 		end if;
 
 	end process;
+
+	-----------------------------------------------------------
+
 
 end architecture vending_machine_arch;
