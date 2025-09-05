@@ -22,4 +22,17 @@ architecture vending_machine_arch of vending_machine is
 
 begin
 
+	STATE_TRANSITION : process(clk, rst) is
+
+	begin
+
+		if(rst = '1') then
+			current_state <= CENTS_ZERO;
+			next_state <= CENTS_ZERO;
+		elsif(rising_edge(clk)) then
+			current_state <= next_state;
+		end if;
+
+	end process;
+
 end architecture vending_machine_arch;
