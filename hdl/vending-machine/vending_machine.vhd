@@ -56,7 +56,7 @@ begin
 			      CENTS_FIFT when ((current_state = CENTS_FIVE) and                    (dime = '1')) else
 			      CENTS_FIFT when ((current_state = CENTS_TEN)  and ((nickel = '1') or (dime = '1'))) else
 			      CENTS_ZERO when (current_state = CENTS_FIFT) else
-			      CENTS_ZERO;
+			      current_state;
 	
 	end process;
 
