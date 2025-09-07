@@ -45,16 +45,37 @@ begin
 	end process;
 
 	-----------------------------------------------------------
+	
+	NEXT_STATE_LOGIC : process(current_state, nickel, dime) is
 
-	--NEXT_STATE_LOGIC (combinational)
+	begin
 
-	next_state <= CENTS_FIVE when ((current_state = CENTS_ZERO) and (nickel = '1') and (dime = '0')) else
-		      CENTS_TEN  when ((current_state = CENTS_ZERO) and (nickel = '-') and (dime = '1')) else
-		      CENTS_TEN  when ((current_state = CENTS_FIVE) and (nickel = '1') and (dime = '0')) else
-		      CENTS_FIFT when ((current_state = CENTS_FIVE) and (nickel = '-') and (dime = '1')) else
-		      CENTS_FIFT when ((current_state = CENTS_TEN)  and ((nickel = '1') or  (dime = '1'))) else
-		      CENTS_ZERO when (current_state = CENTS_FIFT) else
-		      CENTS_ZERO;
+		next_state <= CENTS_FIVE when ((current_state = CENTS_ZERO) and (nickel = '1') and (dime = '0')) else
+			      CENTS_TEN  when ((current_state = CENTS_ZERO) and                    (dime = '1')) else
+			      CENTS_TEN  when ((current_state = CENTS_FIVE) and (nickel = '1') and (dime = '0')) else
+			      CENTS_FIFT when ((current_state = CENTS_FIVE) and                    (dime = '1')) else
+			      CENTS_FIFT when ((current_state = CENTS_TEN)  and ((nickel = '1') or (dime = '1'))) else
+			      CENTS_ZERO when (current_state = CENTS_FIFT) else
+			      CENTS_ZERO;
+	
+	end process;
+
+	-----------------------------------------------------------
+
+	OUTPUT_LOGIC : process(current_state) is
+
+	begin
+
+		dispense <= '1' when (current_state = CENTS_FIFT) else
+			    '0';
+
+		amount <= 0  when (current_state = CENTS_ZERO) else
+			  5  when (current_state = CENTS_FIVE) else
+			  10 when (current_state = CENTS_TEN)  else
+			  15 when (current_state = CENTS_FIFT) else
+			  0;
+
+	end process;
 
 	-----------------------------------------------------------
 
