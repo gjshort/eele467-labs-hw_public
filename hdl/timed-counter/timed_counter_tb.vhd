@@ -62,6 +62,7 @@ architecture testbench of timed_counter_tb is
 		end if;
 
 	end procedure;
+	------- END PREDICT COUNTER PROC -------
 
 begin
 
