@@ -38,4 +38,17 @@ architecture testbench of timed_counter_tb is
 
 begin
 
+	dut_100ns_counter : component timed_counter
+		generic map (
+			CLK_FREQUENCY => (1 / CLK_PERIOD),
+			COUNT_TIME    => HUNDRED_NS
+		)
+		port map (
+			clk    => clk_tb,
+			enable => enable_100ns_tb,
+			done   => done_100ns_tb
+		);
+
+	clk_tb <= not clk_tb after (CLK_PERIOD / 2);
+
 end architecture testbench;
