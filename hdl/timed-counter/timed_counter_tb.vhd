@@ -38,9 +38,10 @@ architecture testbench of timed_counter_tb is
 
 begin
 
+	-- CLK_PERIOD = 20 ns
 	dut_100ns_counter : component timed_counter
 		generic map (
-			CLK_FREQUENCY => (1 / CLK_PERIOD),
+			CLK_FREQUENCY => (1 sec/ CLK_PERIOD),
 			COUNT_TIME    => HUNDRED_NS
 		)
 		port map (
@@ -51,4 +52,47 @@ begin
 
 	clk_tb <= not clk_tb after (CLK_PERIOD / 2);
 
+
+	stimuli_and_checker : process
+	begin
+
+	-------------------------------------	
+	-- test 100 ns timer when it's enabled (first timing diagram on handout)
+	print("Testing 100 ns timer: enabled");
+	wait_for_clock_edge(clk_tb);
+	enable_100ns_tb <= true;
+
+	-- Check 5 clock periods for timer (100 ns) + 1 period for "done" output
+	for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+	end loop;
+	-------------------------------------
+
+
+	std.env.finish;
+
+	end process stimuli_and_checker;
+
+
+
+
 end architecture testbench;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
