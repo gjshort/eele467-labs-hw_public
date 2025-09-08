@@ -36,6 +36,33 @@ architecture testbench of timed_counter_tb is
 
 	constant HUNDRED_NS : time := 100 ns;
 
+	-------- PREDICT COUNTER PROC ---------
+	procedure predict_counter_done (
+		constant COUNT_TIME  : in time;
+		constant ENABLE	     : in boolean;
+		constant DONE	     : in boolean;
+		constant CLOCK_CYCLE : in natural
+	) is
+
+		constant COUNT_TIME_CLOCK_CYCLES : natural := (COUNT_TIME / CLK_PERIOD);
+
+	begin
+		if ENABLE then
+			if CLOCK_CYCLE < COUNT_TIME_CLOCK_CYCLES then
+				assert_false(DONE, "Done should be false: counter in progress");
+			elsif CLOCK_CYCLE = COUNT_TIME_CLOCK_CYCLES then
+				assert_true(DONE, "Done should be true: counter complete");
+			else
+				assert_failure("predict_counter_done only models a single timed_counter iteration.");
+			end if;
+		
+		else
+			assert_false(DONE, "Done should be false: counter not enabled");
+
+		end if;
+
+	end procedure;
+
 begin
 
 	-- CLK_PERIOD = 20 ns
