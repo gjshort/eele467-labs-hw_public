@@ -106,16 +106,13 @@ begin
 	enable_100ns_tb <= true;
 
 	-- Check 10 clock periods for timer (100 ns * 2) + 2 for "done" 2x
-	for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
-		wait_for_clock_edge(clk_tb);
-		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+	for i in 0 to 1 loop
+		for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
+			wait_for_clock_edge(clk_tb);
+			predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+		end loop;
 	end loop;
 
-
-	for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
-		wait_for_clock_edge(clk_tb);
-		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
-	end loop;
 	wait_for_clock_edge(clk_tb);
 	enable_100ns_tb <= false;
 	-------------------------------------
@@ -126,16 +123,11 @@ begin
 	wait_for_clock_edge(clk_tb);
 	enable_100ns_tb <= false;
 
-	-- Check 10 clock periods for timer (100 ns * 2) + 2 for "done" 2x (should be 0 anyway)
-	for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
-		wait_for_clock_edge(clk_tb);
-		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
-	end loop;
-
-
-	for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
-		wait_for_clock_edge(clk_tb);
-		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+	for i in 0 to 1 loop
+		for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
+			wait_for_clock_edge(clk_tb);
+			predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+		end loop;
 	end loop;
 	
 	wait_for_clock_edge(clk_tb);
@@ -175,6 +167,9 @@ begin
 	enable_100ns_tb <= false;
 	-------------------------------------
 
+	-- Extend waveform
+	wait_for_clock_edge(clk_tb);
+	wait_for_clock_edge(clk_tb);
 
 	std.env.finish;
 
