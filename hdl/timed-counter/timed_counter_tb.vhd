@@ -142,7 +142,39 @@ begin
 	wait_for_clock_edge(clk_tb);
 	-------------------------------------
 
+	-------------------------------------
+	-- test for disabled, then enabled counter
+	print("Testing 100 ns timer: disabled then enabled");
+	wait_for_clock_edge(clk_tb);
+	enable_100ns_tb <= true;
+
+	-- Timer active for 2 clock periods
+	for clock_cycle in 0 to 1 loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+	end loop;
+
+	enable_100ns_tb <= false;
+
+	-- Timer INactive for 2 clock periods
+	for clock_cycle in 0 to 1 loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+	end loop;
+
+	enable_100ns_tb <= true;
 	
+
+	-- Check 5 clock periods for timer (100 ns) + 1 period for "done" output
+	for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+	end loop;
+
+	enable_100ns_tb <= false;
+	wait_for_clock_edge(clk_tb);
+	-------------------------------------
+
 
 	std.env.finish;
 
