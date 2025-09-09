@@ -95,8 +95,8 @@ begin
 		wait_for_clock_edge(clk_tb);
 		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
 	end loop;
-	enable_100ns_tb <= false;
 	wait_for_clock_edge(clk_tb);
+	enable_100ns_tb <= false;
 	-------------------------------------
 
 	-------------------------------------
@@ -116,8 +116,8 @@ begin
 		wait_for_clock_edge(clk_tb);
 		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
 	end loop;
-	enable_100ns_tb <= false;
 	wait_for_clock_edge(clk_tb);
+	enable_100ns_tb <= false;
 	-------------------------------------
 
 	-------------------------------------
@@ -138,8 +138,8 @@ begin
 		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
 	end loop;
 	
-	enable_100ns_tb <= false;
 	wait_for_clock_edge(clk_tb);
+	enable_100ns_tb <= false;
 	-------------------------------------
 
 	-------------------------------------
@@ -171,8 +171,8 @@ begin
 		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
 	end loop;
 
-	enable_100ns_tb <= false;
 	wait_for_clock_edge(clk_tb);
+	enable_100ns_tb <= false;
 	-------------------------------------
 
 
