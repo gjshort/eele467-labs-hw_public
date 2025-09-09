@@ -96,7 +96,7 @@ begin
 		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
 	end loop;
 	-------------------------------------
-
+	wait_for_clock_edge(clk_tb);
 
 	std.env.finish;
 
