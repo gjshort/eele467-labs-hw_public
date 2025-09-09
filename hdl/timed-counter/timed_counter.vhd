@@ -8,6 +8,7 @@
 
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 entity timed_counter is
 	generic (
@@ -22,6 +23,11 @@ entity timed_counter is
 end entity;
 
 architecture timed_counter_arch of timed_counter is
+
+	-- Number of clock cycles to count for the timer
+	constant COUNTER_LIMIT : natural := ((CLK_FREQUENCY * COUNT_TIME) / 1 sec);
+	
+	signal counter : natural range 0 to COUNTER_LIMIT := 0;
 
 begin
 

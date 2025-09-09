@@ -1,6 +1,6 @@
 -------------------------------------
 --
--- EELE 467 HW 6: Timed Counter
+-- EELE 467 HW 6: Timed Counter TB
 --
 -- Griffin Short
 --
