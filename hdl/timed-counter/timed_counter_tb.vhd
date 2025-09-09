@@ -95,8 +95,30 @@ begin
 		wait_for_clock_edge(clk_tb);
 		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
 	end loop;
-	-------------------------------------
+	enable_100ns_tb <= false;
 	wait_for_clock_edge(clk_tb);
+	-------------------------------------
+
+	-------------------------------------
+	-- test for double 100 ns count
+	print("Testing 2x 100 ns timer: enabled");
+	wait_for_clock_edge(clk_tb);
+	enable_100ns_tb <= true;
+
+	-- Check 10 clock periods for timer (100 ns * 2) + 2 for "done" 2x
+	for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+	end loop;
+
+
+	for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(HUNDRED_NS, enable_100ns_tb, done_100ns_tb, clock_cycle);
+	end loop;
+	enable_100ns_tb <= false;
+	wait_for_clock_edge(clk_tb);
+	-------------------------------------
 
 	std.env.finish;
 
