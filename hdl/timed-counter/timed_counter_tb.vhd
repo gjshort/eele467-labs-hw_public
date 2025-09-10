@@ -97,8 +97,10 @@ begin
 
 	clk_tb <= not clk_tb after (CLK_PERIOD / 2);
 
-	stimuli_and_checker_100ns : process
+	stimuli_and_checker : process
 	begin
+
+	----------------------------------- 100 NS TESTS ---------------------------------------------
 
 	-------------------------------------	
 	-- test 100 ns timer when it's enabled (first timing diagram on handout)
@@ -183,6 +185,30 @@ begin
 	enable_100ns_tb <= false;
 	-------------------------------------
 
+	----------------------------------- END 100 NS TESTS -----------------------------------------
+
+	
+	----------------------------------- 200 NS TESTS ---------------------------------------------
+
+	-------------------------------------	
+	-- test 200 ns timer when it's enabled (first timing diagram on handout)
+	print("Testing 200 ns timer: enabled");
+	wait_for_clock_edge(clk_tb);
+	enable_200ns_tb <= true;
+
+	-- Check 10 clock periods for timer (200 ns) + 1 period for "done" output
+	for clock_cycle in 0 to (TWO_HUNDRED_NS / CLK_PERIOD) loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(TWO_HUNDRED_NS, enable_200ns_tb, done_200ns_tb, clock_cycle);
+	end loop;
+	wait_for_clock_edge(clk_tb);
+	enable_200ns_tb <= false;
+	-------------------------------------
+	
+
+	----------------------------------- END 100 NS TESTS -----------------------------------------
+
+
 	-- Extend waveform
 	wait_for_clock_edge(clk_tb);
 	wait_for_clock_edge(clk_tb);
@@ -190,9 +216,6 @@ begin
 	std.env.finish;
 
 	end process stimuli_and_checker;
-
-
-
 
 end architecture testbench;
 
