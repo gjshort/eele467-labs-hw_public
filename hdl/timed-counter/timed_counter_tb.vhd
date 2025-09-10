@@ -33,8 +33,11 @@ architecture testbench of timed_counter_tb is
 
 	signal enable_100ns_tb : boolean := false;
 	signal done_100ns_tb   : boolean;
+	signal enable_200ns_tb : boolean := false;
+	signal done_200ns_tb   : boolean;
 
-	constant HUNDRED_NS : time := 100 ns;
+	constant HUNDRED_NS     : time := 100 ns;
+	constant TWO_HUNDRED_NS : time := 200 ns;
 
 	-------- PREDICT COUNTER PROC ---------
 	procedure predict_counter_done (
@@ -67,9 +70,11 @@ architecture testbench of timed_counter_tb is
 begin
 
 	-- CLK_PERIOD = 20 ns
+
+	-- 100 ns Timer component
 	dut_100ns_counter : component timed_counter
 		generic map (
-			CLK_FREQUENCY => (1 sec/ CLK_PERIOD),
+			CLK_FREQUENCY => (1 sec / CLK_PERIOD),
 			COUNT_TIME    => HUNDRED_NS
 		)
 		port map (
@@ -78,10 +83,21 @@ begin
 			done   => done_100ns_tb
 		);
 
+	-- 200 ns Timer component
+	dut_200ns_counter : component timed_counter
+		generic map (
+			CLK_FREQUENCY => (1 sec / CLK_PERIOD),
+			COUNT_TIME    => TWO_HUNDRED_NS
+		)
+		port map (
+			clk    => clk_tb,
+			enable => enable_200ns_tb,
+			done   => done_200ns_tb
+		);
+
 	clk_tb <= not clk_tb after (CLK_PERIOD / 2);
 
-
-	stimuli_and_checker : process
+	stimuli_and_checker_100ns : process
 	begin
 
 	-------------------------------------	
