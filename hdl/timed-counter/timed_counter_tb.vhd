@@ -204,9 +204,27 @@ begin
 	wait_for_clock_edge(clk_tb);
 	enable_200ns_tb <= false;
 	-------------------------------------
+
+	-------------------------------------
+	-- test for double 200 ns count
+	print("Testing 2x 200 ns timer: enabled");
+	wait_for_clock_edge(clk_tb);
+	enable_200ns_tb <= true;
+
+	-- Check 20 clock periods for timer (200 ns * 2) + 2 for "done" 2x
+	for i in 0 to 1 loop
+		for clock_cycle in 0 to (TWO_HUNDRED_NS / CLK_PERIOD) loop
+			wait_for_clock_edge(clk_tb);
+			predict_counter_done(TWO_HUNDRED_NS, enable_200ns_tb, done_200ns_tb, clock_cycle);
+		end loop;
+	end loop;
+
+	wait_for_clock_edge(clk_tb);
+	enable_200ns_tb <= false;
+	-------------------------------------
 	
 
-	----------------------------------- END 100 NS TESTS -----------------------------------------
+	----------------------------------- END 200 NS TESTS -----------------------------------------
 
 
 	-- Extend waveform
