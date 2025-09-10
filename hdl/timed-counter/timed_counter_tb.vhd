@@ -239,6 +239,39 @@ begin
 	wait_for_clock_edge(clk_tb);
 	enable_200ns_tb <= false;
 	-------------------------------------
+
+	-------------------------------------
+	-- test for disabled, then enabled counter
+	print("Testing 200 ns timer: disabled then enabled");
+	wait_for_clock_edge(clk_tb);
+	enable_200ns_tb <= true;
+
+	-- Timer active for 2 clock periods
+	for clock_cycle in 0 to 1 loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(TWO_HUNDRED_NS, enable_200ns_tb, done_200ns_tb, clock_cycle);
+	end loop;
+
+	enable_200ns_tb <= false;
+
+	-- Timer INactive for 2 clock periods
+	for clock_cycle in 0 to 1 loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(TWO_HUNDRED_NS, enable_200ns_tb, done_200ns_tb, clock_cycle);
+	end loop;
+
+	enable_200ns_tb <= true;
+	
+
+	-- Check 10 clock periods for timer (200 ns) + 1 period for "done" output
+	for clock_cycle in 0 to (TWO_HUNDRED_NS / CLK_PERIOD) loop
+		wait_for_clock_edge(clk_tb);
+		predict_counter_done(TWO_HUNDRED_NS, enable_200ns_tb, done_200ns_tb, clock_cycle);
+	end loop;
+
+	wait_for_clock_edge(clk_tb);
+	enable_200ns_tb <= false;
+	-------------------------------------
 	
 
 	----------------------------------- END 200 NS TESTS -----------------------------------------
