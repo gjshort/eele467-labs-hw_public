@@ -222,6 +222,23 @@ begin
 	wait_for_clock_edge(clk_tb);
 	enable_200ns_tb <= false;
 	-------------------------------------
+
+	-------------------------------------
+	-- test for disabled counter
+	print("Testing 2x 200 ns timer: disabled");
+	wait_for_clock_edge(clk_tb);
+	enable_200ns_tb <= false;
+
+	for i in 0 to 1 loop
+		for clock_cycle in 0 to (TWO_HUNDRED_NS / CLK_PERIOD) loop
+			wait_for_clock_edge(clk_tb);
+			predict_counter_done(TWO_HUNDRED_NS, enable_200ns_tb, done_200ns_tb, clock_cycle);
+		end loop;
+	end loop;
+	
+	wait_for_clock_edge(clk_tb);
+	enable_200ns_tb <= false;
+	-------------------------------------
 	
 
 	----------------------------------- END 200 NS TESTS -----------------------------------------
