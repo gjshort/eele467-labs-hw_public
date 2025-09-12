@@ -8,6 +8,7 @@
 
 library ieee.
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 entity debouncer is
 	generic (
@@ -24,6 +25,39 @@ end entity debouncer;
 
 architecture debouncer_arch of debouncer is
 
+	component timed_counter is
+		generic (
+			CLK_FREQUENCY : natural := 50_000_000;
+			COUNT_TIME    : time
+		);
+		port (
+			clk    : in  std_logic;
+			enable : in  boolean;
+			done   : out boolean
+		);
+	end component;
+	
+	signal debounce_timer_enable : boolean := false;
+	signal debounce_timer_done   : boolean := false;
+
 begin
+
+	debounce_timer : component timed_counter
+			generic map (
+				CLK_FREQUENCY => CLK_FREQUENCY,
+			 	COUNT_TIME    => DEBOUNCE_TIME
+			)
+			port map (
+				clk    => clk,
+				enable => debounce_timer_enable,
+				done   => debounce_timer_done
+			);
+							
+	
+
+
+
+
+
 
 end architecture debouncer_arch;
