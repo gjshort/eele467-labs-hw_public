@@ -39,13 +39,12 @@ architecture debouncer_arch of debouncer is
 	
 	signal debounce_timer_enable : boolean   := false;
 	signal debounce_timer_done   : boolean   := false;
-	signal Q1		     : std_logic := '0';
-	signal Q2		     : std_logic := '0';
+	signal last_value	     : std_logic := '0';
 	signal detect_edge	     : std_logic := '0';
 
 begin
 
-	detect_edge <= Q1 xor Q2; -- '1' when current and last input are different (edge)
+	detect_edge <= debounced xor last_value; -- '1' when current and last input are different (edge)
 
 	debounce_timer : component timed_counter
 			generic map (
@@ -59,14 +58,21 @@ begin
 			);
 							
 	
-	DEBOUNCE : process(clk, rst, debounce_timer_done) is
+	DEBOUNCE : process(clk, rst) is
 	
 	begin
 
 		if(rst = '1') then
 			debounced <= '0';
 		elsif(rising_edge(clk)) then		
-			
+			last_value <= debounced;		-- Update output and last state DFFs with next input value
+			if(debounce_timer_enable = false) then
+				if(detect_edge = '1') then
+					debounce_timer_enable <= true; -- If rising/falling edge, enable timer
+				else
+					debounced <= input;	-- When not counting, pull in next value
+				end if;
+			end if;		
 		end if;
 
 	end process;
