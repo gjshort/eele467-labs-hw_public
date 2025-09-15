@@ -6,14 +6,14 @@
 --
 --------------------------------------
 
-library ieee.
+library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 entity debouncer is
 	generic (
 		CLK_FREQUENCY : positive := 50_000_000;
-		DEBOUNCE_TIME : time     := 100 ms;
+		DEBOUNCE_TIME : time     := 100 ms
 	);
 	port (
 		clk       : in  std_logic;
@@ -73,7 +73,7 @@ begin
 					debounced <= input;	    	-- When not counting, pull in next value
 				end if;
 			elsif((debounce_timer_enable = true) and (debounce_timer_done = true)) then
-				debounce_enable_timer <= false;		-- When done counting, disable counter
+				debounce_timer_enable <= false;		-- When done counting, disable counter
 			end if;		
 		end if;
 
