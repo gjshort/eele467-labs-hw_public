@@ -9,6 +9,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
+use ieee.std_logic_unsigned.all;
 
 entity debouncer is
 	generic (
@@ -42,6 +43,8 @@ architecture debouncer_arch of debouncer is
 	signal last_value	     : std_logic := '0';
 	signal detect_edge	     : std_logic := '0';
 	
+	constant COUNT_TIME_COMPED : time := (DEBOUNCE_TIME - (4 sec / CLK_FREQUENCY)); -- Debounce time after logic compensation (4 clock cycles)
+
 begin
 
 	detect_edge <= debounced xor last_value; -- '1' when current and last input are different (edge)
@@ -49,7 +52,7 @@ begin
 	debounce_timer : component timed_counter
 			generic map (
 				CLK_FREQUENCY => CLK_FREQUENCY,
-			 	COUNT_TIME    => DEBOUNCE_TIME
+			 	COUNT_TIME    => COUNT_TIME_COMPED
 			)
 			port map (
 				clk    => clk,
