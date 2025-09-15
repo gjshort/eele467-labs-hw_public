@@ -26,6 +26,7 @@ end entity debouncer;
 
 architecture debouncer_arch of debouncer is
 
+	-- Timer that allows us to set the window in which input fluctuations will be ignored
 	component timed_counter is
 	generic (
 		CLK_FREQUENCY : natural := 50_000_000;
@@ -40,10 +41,10 @@ architecture debouncer_arch of debouncer is
 	
 	signal debounce_timer_enable : boolean   := false;
 	signal debounce_timer_done   : boolean   := false;
-	signal last_value	     : std_logic := '0';
-	signal detect_edge	     : std_logic := '0';
+	signal last_value	     : std_logic := '0';	-- The value of the input on the previous clock edge
+	signal detect_edge	     : std_logic := '0';	-- Detects if there has been a rising/falling edge on the input
 	
-	constant COUNT_TIME_COMPED : time := (DEBOUNCE_TIME - (4 sec / CLK_FREQUENCY)); -- Debounce time after logic compensation (4 clock cycles)
+	constant COUNT_TIME_COMPED : time := (DEBOUNCE_TIME - (4 sec / CLK_FREQUENCY)); -- Debounce time after sequenctial logic delay compensation (4 clock cycles)
 
 begin
 
@@ -66,24 +67,23 @@ begin
 	begin
 
 		if(rst = '1') then
-			debounced <= '0';
+			debounced <= '0';				-- Reset internal signals
+			last_val  <= '0';
+			debounce_timer_enable <= false;
 		elsif(rising_edge(clk)) then		
-			last_value <= debounced;			-- Update output and last state DFFs with next input value
+			last_value <= debounced;			-- Update output and last state signals
 			if(debounce_timer_enable = false) then
 				if(detect_edge = '1') then
-					debounce_timer_enable <= true; 	-- If rising/falling edge, enable timer
+					debounce_timer_enable <= true; 	-- If rising/falling edge on input, enable timer
 				else
-					debounced <= input;	    	-- When not counting, pull in next value
+					debounced <= input;	    	-- When timer is not counting, pass input value to ouptut
 				end if;
 			elsif((debounce_timer_enable = true) and (debounce_timer_done = true)) then
-				debounce_timer_enable <= false;		-- When done counting, disable counter
+				debounce_timer_enable <= false;		-- When timer is done counting, disable the timer
 			end if;		
 		end if;
 
 	end process;
-
-
-
 
 
 end architecture debouncer_arch;
