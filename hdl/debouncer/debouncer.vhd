@@ -58,20 +58,22 @@ begin
 			);
 							
 	
-	DEBOUNCE : process(clk, rst) is
+	DEBOUNCE : process(all) is
 	
 	begin
 
 		if(rst = '1') then
 			debounced <= '0';
 		elsif(rising_edge(clk)) then		
-			last_value <= debounced;		-- Update output and last state DFFs with next input value
+			last_value <= debounced;			-- Update output and last state DFFs with next input value
 			if(debounce_timer_enable = false) then
 				if(detect_edge = '1') then
-					debounce_timer_enable <= true; -- If rising/falling edge, enable timer
+					debounce_timer_enable <= true; 	-- If rising/falling edge, enable timer
 				else
-					debounced <= input;	-- When not counting, pull in next value
+					debounced <= input;	    	-- When not counting, pull in next value
 				end if;
+			elsif((debounce_timer_enable = true) and (debounce_timer_done = true)) then
+				debounce_enable_timer <= false;		-- When done counting, disable counter
 			end if;		
 		end if;
 
