@@ -26,22 +26,22 @@ end entity debouncer;
 architecture debouncer_arch of debouncer is
 
 	component timed_counter is
-		generic (
-			CLK_FREQUENCY : natural := 50_000_000;
-			COUNT_TIME    : time
-		);
-		port (
-			clk    : in  std_logic;
-			enable : in  boolean;
-			done   : out boolean
-		);
+	generic (
+		CLK_FREQUENCY : natural := 50_000_000;
+		COUNT_TIME    : time
+	);
+	port (
+		clk    : in  std_logic;
+		enable : in  boolean;
+		done   : out boolean
+	);
 	end component;
 	
 	signal debounce_timer_enable : boolean   := false;
 	signal debounce_timer_done   : boolean   := false;
 	signal last_value	     : std_logic := '0';
 	signal detect_edge	     : std_logic := '0';
-
+	
 begin
 
 	detect_edge <= debounced xor last_value; -- '1' when current and last input are different (edge)
