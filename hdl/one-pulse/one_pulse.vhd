@@ -6,6 +6,9 @@
 --
 --------------------------------
 
+library ieee;
+use ieee.std_logic_1164.all;
+
 entity one_pulse is
 	port(
 		clk   : in  std_logic;
@@ -22,14 +25,13 @@ architecture one_pulse_arch of one_pulse is
 
 begin
 
-	pulse <= curr_value and (not last_value); -- single pulse on rising edge of input
+	pulse <= ((not last_value) and curr_value); -- single pulse on rising edge of input
 
-	ONE_PULSE : process(clk, rst, detect_edge) is
+	ONE_PULSE : process(clk, rst) is
 
 	begin
 
 		if(rst = '1') then
-			pulse      <= '0';
 			curr_value <= '0';
 			last_value <= '0';
 		elsif(rising_edge(clk)) then

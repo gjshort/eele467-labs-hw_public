@@ -24,8 +24,11 @@ architecture one_pulse_tb_arch of one_pulse_tb is
 	signal clk_tb   : std_logic := '0';
 	signal rst_tb   : std_logic := '1';
 	signal input_tb : std_logic := '0';
-	signal pulse_tb : std_logic := '0';
+	signal pulse_tb : std_logic;
 
+	constant IDLE_CYCLES : natural := 20;
+	constant HOLD_CYCLES : natural := 5;
+	
 	component one_pulse is
 		port(
 			clk   : in  std_logic;
@@ -47,6 +50,28 @@ begin
 	
 	rst_tb <= '0' after 50 ns; -- Hold reset for initial 50 ns
 	clk_tb <= not clk_tb after (CLK_PERIOD / 2);
+
+
+	stimulus_and_checker : process is
+
+	begin
+
+		wait_for_clock_edges(clk_tb, IDLE_CYCLES); -- Start input low for a bit
+
+		-----------------------------
+		print("test: sustained high input");
+		
+		wait_for_clock_edge(clk_tb);
+		input_tb <= '1';		-- Send input high
+
+		wait_for_clock_edges(clk_tb, HOLD_CYCLES); -- Send input low
+		input_tb <= '0';
+
+
+		std.env.finish;
+
+
+	end process;
 
 
 
