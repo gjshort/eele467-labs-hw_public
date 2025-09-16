@@ -71,10 +71,25 @@ begin
 			wait_for_clock_edge(clk_tb);
 			assert_eq(pulse_tb, '0', "Pulse should be low while input held high");
 		end loop;
-
+		
+		wait_for_clock_edge(clk_tb);
 		input_tb <= '0';
 		-----------------------------
 
+		-----------------------------
+		print("test: falling to sustained low input");
+		
+		wait_for_clock_edge(clk_tb);
+		assert_eq(pulse_tb, '0', "Pulse should be low after falling input");
+
+		for clk_cycles in 1 to HOLD_CYCLES loop	
+			wait_for_clock_edge(clk_tb);
+			assert_eq(pulse_tb, '0', "Pulse should be low while input held low");
+		end loop;
+
+		wait_for_clock_edge(clk_tb);
+		----------------------------
+	
 		std.env.finish;
 
 
