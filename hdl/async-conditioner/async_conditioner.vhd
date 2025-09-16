@@ -56,7 +56,46 @@ architecture async_conditioner_arch of async_conditioner is
 		);
 	end component one_pulse;
 
+	signal synchro_to_debounce : std_logic := '0';
+	signal debounce_to_pulse   : std_logic := '0';
+
 begin
+
+	--                  -----------          ------------          ---------
+	--    ASYNC -----> |  SYNCHRO  | -----> |  DEBOUNCE  | -----> |  PULSE  | -----> SYNC
+	--                  -----------          ------------          ---------
+
+
+	SYNCHRO : component synchronizer
+		port map (
+			clk   => clk,
+			async => async,
+			sync  => synchro_to_debounce
+		);
+
+	
+	DEBOUNCE : component debouncer
+		generic map (
+			CLK_FREQUENCY => CLK_FREQUENCY,
+			DEBOUNCE_TIME => DEBOUNCE_TIME
+		)
+		port map (
+			clk       => clk,
+			rst       => rst,
+			input     => synchro_to_debounce,
+			debounced => debounce_to_pulse
+		);
+			
+
+	PULSE : component one_pulse
+		port map (
+			clk   => clk,
+			rst   => rst,
+			input => debounce_to_pulse,
+			pulse => sync
+		);
+
+
 
 
 end architecture async_conditioner_arch;
