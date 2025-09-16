@@ -68,7 +68,7 @@ begin
 
 		if(rst = '1') then
 			debounced <= '0';				-- Reset internal signals
-			last_val  <= '0';
+			last_value  <= '0';
 			debounce_timer_enable <= false;
 		elsif(rising_edge(clk)) then		
 			last_value <= debounced;			-- Update output and last state signals
