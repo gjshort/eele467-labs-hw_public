@@ -89,6 +89,32 @@ begin
 
 		wait_for_clock_edge(clk_tb);
 		----------------------------
+
+		----------------------------
+		print("test: repeated high inputs");
+
+		wait_for_clock_edge(clk_tb);
+		input_tb <= '1';
+
+		wait_for_clock_edge(clk_tb);
+		assert_eq(pulse_tb, '1', "Pulse should be high 1 cycle after rising input");
+	
+		input_tb <= '0';
+		wait_for_clock_edge(clk_tb);
+		assert_eq(pulse_tb, '0', "Pulse should be low after falling input");
+	
+		input_tb <= '1';
+		wait_for_clock_edge(clk_tb);	
+		assert_eq(pulse_tb, '1', "Pulse should be high 1 cycle after rising input");
+	
+		input_tb <= '0';
+		wait_for_clock_edge(clk_tb);
+		assert_eq(pulse_tb, '0', "Pulse should be low after falling input");
+
+		---------------------------
+
+		wait_for_clock_edges(clk_tb, HOLD_CYCLES); -- extend waveform
+
 	
 		std.env.finish;
 
