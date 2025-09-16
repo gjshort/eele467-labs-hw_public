@@ -20,6 +20,11 @@ architecture one_pulse_tb_arch of one_pulse_tb is
 
 	constant CLK_FREQUENCY : positive := (1 sec / CLK_PERIOD);
 
+	-- STIMULUS SIGNALS
+	signal clk_tb   : std_logic := '0';
+	signal rst_tb   : std_logic := '1';
+	signal input_tb : std_logic := '0';
+	signal pulse_tb : std_logic := '0';
 
 	component one_pulse is
 		port(
@@ -34,11 +39,15 @@ begin
 
 	DUT : component one_pulse 
 		port map (
-			clk => clk_tb,
-			rst => rst_tb,
+			clk   => clk_tb,
+			rst   => rst_tb,
 			input => input_tb,
 			pulse => pulse_tb
 		);
+	
+	rst_tb <= '0' after 50 ns; -- Hold reset for initial 50 ns
+	clk_tb <= not clk_tb after (CLK_PERIOD / 2);
+
 
 
 end architecture one_pulse_tb_arch;
