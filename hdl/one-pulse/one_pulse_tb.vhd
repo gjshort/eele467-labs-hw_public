@@ -63,10 +63,17 @@ begin
 		
 		wait_for_clock_edge(clk_tb);
 		input_tb <= '1';		-- Send input high
+	
+		wait_for_clock_edge(clk_tb);
+		assert_eq(pulse_tb, '1', "Pulse should be high 1 cycle after rising input");
 
-		wait_for_clock_edges(clk_tb, HOLD_CYCLES); -- Send input low
+		for clk_cycles in 1 to HOLD_CYCLES loop
+			wait_for_clock_edge(clk_tb);
+			assert_eq(pulse_tb, '0', "Pulse should be low while input held high");
+		end loop;
+
 		input_tb <= '0';
-
+		-----------------------------
 
 		std.env.finish;
 
