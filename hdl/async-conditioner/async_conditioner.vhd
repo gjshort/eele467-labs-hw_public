@@ -26,9 +26,9 @@ architecture async_conditioner_arch of async_conditioner is
 
 	component synchronizer is
 		port (
-		clk : in std_logic;
+		clk   : in std_logic;
 		async : in std_logic;
-		sync : out std_logic
+		sync  : out std_logic
 		);
 	end component synchronizer;
 
