@@ -17,4 +17,4 @@ Testbench outputs per component
 
 ### Async_conditioner
 
-![HW8 Async_conditioner Waveform & Transcript](assets/hw-8_async_conditioner_sim)
+![HW8 Async_conditioner Waveform & Transcript](assets/hw-8_async_conditioner_sim.png)
