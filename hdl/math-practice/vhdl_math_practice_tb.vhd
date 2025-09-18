@@ -60,6 +60,7 @@ begin
 
     print("test case 2: unsigned division by 8");
     -- your calculation goes here
+	tc2_result := shift_right(tc2_op1, 3);
     assert_eq(tc2_result, TC2_EXPECTED, "unsigned division by 8");
 
     print("test case 3: unsigned multiplication");
