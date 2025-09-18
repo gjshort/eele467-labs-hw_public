@@ -55,8 +55,7 @@ begin
   begin
     print("test case 1: signed addition");
     -- your calculation goes here
-	--tc1_result := tc1_op1 + tc1_op2;
-
+	tc1_result := resize(tc1_op1, tc1_result'length) + resize(tc1_op2, tc1_result'length);
     assert_eq(tc1_result, TC1_EXPECTED, "signed addition");
 
     print("test case 2: unsigned division by 8");
