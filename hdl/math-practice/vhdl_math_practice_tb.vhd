@@ -56,16 +56,17 @@ begin
     print("test case 1: signed addition");
     -- your calculation goes here
 	tc1_result := resize(tc1_op1, tc1_result'length) + resize(tc1_op2, tc1_result'length);
+	-- Match bit widths to the sum for addition
     assert_eq(tc1_result, TC1_EXPECTED, "signed addition");
 
     print("test case 2: unsigned division by 8");
     -- your calculation goes here
-	tc2_result := shift_right(tc2_op1, 3);
+	tc2_result := shift_right(tc2_op1, 3); -- Divide by 8 = shift right by 3
     assert_eq(tc2_result, TC2_EXPECTED, "unsigned division by 8");
 
     print("test case 3: unsigned multiplication");
     -- your calculation goes here
-	tc3_result := tc3_op1 * tc3_op2;
+	tc3_result := tc3_op1 * tc3_op2; -- Simple multiplication
     assert_eq(tc3_result, TC3_EXPECTED, "unsigned multiplication");
 
     print("test case 4: a [u4.3] * (b [u3.1] + c [u4.1]), truncated to u[6.1]");
@@ -78,6 +79,7 @@ begin
 
     print("test case 5: a [u10] * b [u8.7], truncated to get rid of all fractional bits");
     -- your calculation goes here
+	tc5_result := "*"(tc5_a, tc5_b)(17 downto 7); -- Extract integer bits out of 18 total bits
     assert_eq(tc5_result, TC5_EXPECTED, "fixed-point multiplication with truncation");
 
     std.env.finish;
