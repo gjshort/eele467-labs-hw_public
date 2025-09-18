@@ -65,6 +65,7 @@ begin
 
     print("test case 3: unsigned multiplication");
     -- your calculation goes here
+	tc3_result := tc3_op1 * tc3_op2;
     assert_eq(tc3_result, TC3_EXPECTED, "unsigned multiplication");
 
     print("test case 4: a [u4.3] * (b [u3.1] + c [u4.1]), truncated to u[6.1]");
