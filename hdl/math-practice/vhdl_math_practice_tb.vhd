@@ -70,6 +70,10 @@ begin
 
     print("test case 4: a [u4.3] * (b [u3.1] + c [u4.1]), truncated to u[6.1]");
     -- your calculation goes here
+	tc4_result := "*"( resize((resize(tc4_b, tc4_c'length) + tc4_c), tc4_c'length + 1) , tc4_a )(8 downto 3);
+	-- Match tc4_b width to tc4_c width for addition
+	-- Ensure that sum's width is the width of tc4_c + 1
+	-- Multiply that sum by tc4_a and extract bits 8:3 out of 8:0
     assert_eq(tc4_result, TC4_EXPECTED, "fixed-point addition and multiplication with truncation");
 
     print("test case 5: a [u10] * b [u8.7], truncated to get rid of all fractional bits");
