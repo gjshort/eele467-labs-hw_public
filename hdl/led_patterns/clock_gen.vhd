@@ -23,11 +23,11 @@ entity clock_gen is
 		clk			: in  std_logic;
 		rst			: in  std_logic;	
 		base_period             : in  unsigned(7 downto 0); -- [u8.7] seconds
-		base_period_out         : out std_logic;
-		base_period_half_out    : out std_logic;
-		base_period_quarter_out : out std_logic;
-		base_period_double_out  : out std_logic;
-		base_period_eighth_out  : out std_logic
+		base_period_out         : out std_logic := '0'
+		--base_period_half_out    : out std_logic;
+		--base_period_quarter_out : out std_logic;
+		--base_period_double_out  : out std_logic;
+		--base_period_eighth_out  : out std_logic
 		--base_period_custom_out  : out std_logic
 	);
 end entity clock_gen;
@@ -39,7 +39,7 @@ architecture clock_gen_arch of clock_gen is
 	--   => # of clocks per unit base_period =  f_clk * 2^(-7)
 	--					 = 50 MHz * 2^(-7)
 	--					 = 390,625
-	constant MIN_BASE_CLOCKS : natural := SYSTEM_CLK_FREQUENCY / (2 ** 7);
+	constant MIN_BASE_CLOCKS : unsigned(27 downto 0) := to_unsigned(SYSTEM_CLK_FREQUENCY / (2 ** 7), 28);
 
 	signal base_count_max         : unsigned(26 downto 0); -- Max: 99,609,375 clock cycles @ 50 MHz for [u8.7] secs 
 	signal base_half_count_max    : unsigned(25 downto 0); -- Max: 49,804,687
@@ -49,11 +49,11 @@ architecture clock_gen_arch of clock_gen is
 	--signal base_custom_count_max  : unsigned;
 
 	-- Counter for each output period
-	signal base_counter : unsigned(27 downto 0) := to_unsigned(0, base_counter'length); -- one extra bit for overflow
+	signal base_counter : unsigned(27 downto 0) := to_unsigned(0, base_count_max'length + 1); -- one extra bit for overflow
 
 begin
 
-	base_count_max <= (base_period) * (MIN_BASE_CLOCKS) / 2; -- Max count is half the base period so we can toggle twice per period
+	base_count_max <= resize((base_period) * (MIN_BASE_CLOCKS) / 2, base_count_max'length); -- Max count is half the base period so we can toggle twice per period
 	
 	BASE_COUNTER_PROC : process(clk, rst) is
 
