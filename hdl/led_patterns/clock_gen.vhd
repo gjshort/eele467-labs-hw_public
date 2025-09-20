@@ -20,6 +20,8 @@ entity clock_gen is
 		SYSTEM_CLK_FREQUENCY : natural := 50_000_000
 	);
 	port (
+		clk			: in  std_logic;
+		rst			: in  std_logic;	
 		base_period             : in  unsigned(7 downto 0); -- [u8.7] seconds
 		base_period_out         : out std_logic;
 		base_period_half_out    : out std_logic;
@@ -39,17 +41,45 @@ architecture clock_gen_arch of clock_gen is
 	--					 = 390,625
 	constant MIN_BASE_CLOCKS : natural := SYSTEM_CLK_FREQUENCY / (2 ** 7);
 
-	signal base_count         : unsigned(26 downto 0); -- Max: 99,609,375 clock cycles @ 50 MHz for [u8.7] secs 
-	signal base_half_count    : unsigned(25 downto 0); -- Max: 49,804,687
-	signal base_quarter_count : unsigned(24 downto 0); -- Max: 24,902,343
-	signal base_double_count  : unsigned(27 downto 0); -- Max: 199,218,750
-	signal base_eighth_count  : unsigned(23 downto 0); -- Max: 12,451,171
-	--signal base_custom_count  : unsigned;
+	signal base_count_max         : unsigned(26 downto 0); -- Max: 99,609,375 clock cycles @ 50 MHz for [u8.7] secs 
+	signal base_half_count_max    : unsigned(25 downto 0); -- Max: 49,804,687
+	signal base_quarter_count_max : unsigned(24 downto 0); -- Max: 24,902,343
+	signal base_double_count_max  : unsigned(27 downto 0); -- Max: 199,218,750
+	signal base_eighth_count_max  : unsigned(23 downto 0); -- Max: 12,451,171
+	--signal base_custom_count_max  : unsigned;
+
+	-- Counter for each output period
+	signal base_counter : unsigned(27 downto 0) := to_unsigned(0, base_counter'length); -- one extra bit for overflow
 
 begin
 
-	base_count <= (base_period) * (MIN_BASE_CLOCKS);
+	base_count_max <= (base_period) * (MIN_BASE_CLOCKS) / 2; -- Max count is half the base period so we can toggle twice per period
 	
+	BASE_COUNTER_PROC : process(clk, rst) is
+
+	begin
+
+		if(rst = '1') then
+
+			base_counter <= to_unsigned(0, base_counter'length);
+	
+		elsif(rising_edge(clk)) then
+			
+			if(base_counter >= base_count_max) then
+				base_counter    <= to_unsigned(0, base_counter'length);
+				base_period_out <= not base_period_out;
+			else
+				base_counter <= base_counter + 1;
+			end if;
+	
+		end if;
+				
+
+	end process;
+
+
+
+
 
 
 end architecture;
