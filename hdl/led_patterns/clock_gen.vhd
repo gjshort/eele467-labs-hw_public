@@ -25,9 +25,9 @@ entity clock_gen is
 		base_period             : in  unsigned(7 downto 0); -- [u8.7] seconds
 		base_period_out         : out std_logic := '0';
 		base_period_half_out    : out std_logic := '0';
-		base_period_quarter_out : out std_logic := '0'
+		base_period_quarter_out : out std_logic := '0';
 		--base_period_double_out  : out std_logic;
-		--base_period_eighth_out  : out std_logic
+		base_period_eighth_out  : out std_logic := '0'
 		--base_period_custom_out  : out std_logic
 	);
 end entity clock_gen;
@@ -47,6 +47,9 @@ architecture clock_gen_arch of clock_gen is
 	signal base_three_q_count_max : unsigned(26 downto 0); -- Max: 74,707,030
 	signal base_double_count_max  : unsigned(27 downto 0); -- Max: 199,218,750
 	signal base_eighth_count_max  : unsigned(23 downto 0); -- Max: 12,451,171
+	signal base_three_8_count_max : unsigned(25 downto 0); -- Max: 37,353,514
+	signal base_five_8_count_max  : unsigned(25 downto 0); -- Max: 62,255,858
+	signal base_seven_8_count_max : unsigned(26 downto 0); -- Max: 87,158,201
 	--signal base_custom_count_max  : unsigned;
 
 	-- Counter for each output period
@@ -57,7 +60,11 @@ begin
 	base_count_max         <= resize((base_period) * (MIN_BASE_CLOCKS) / 2, base_count_max'length); -- Max count is half the base period so we can toggle twice per period
 	base_half_count_max    <= resize(shift_right(base_count_max, 1), base_half_count_max'length);	
 	base_quarter_count_max <= resize(shift_right(base_count_max, 2), base_quarter_count_max'length);  -- Max count of base_2 multiples of base period are just shifts
+	base_eighth_count_max  <= resize(shift_right(base_count_max, 3), base_eighth_count_max'length);
 	base_three_q_count_max <= resize(base_half_count_max, base_three_q_count_max'length) + resize(base_quarter_count_max, base_three_q_count_max'length);
+	base_three_8_count_max <= resize(base_quarter_count_max, base_three_8_count_max'length) + resize(base_eighth_count_max, base_three_8_count_max'length);
+	base_five_8_count_max  <= resize(base_half_count_max, base_five_8_count_max'length) + resize(base_eighth_count_max, base_five_8_count_max'length);
+	base_seven_8_count_max <= resize(base_three_q_count_max, base_seven_8_count_max'length) + resize(base_eighth_count_max, base_seven_8_count_max'length);	
 
 	BASE_COUNTER_PROC : process(clk, rst) is
 
@@ -74,22 +81,43 @@ begin
 				base_period_out <= not base_period_out;			 -- Toggle all outputs
 				base_period_half_out <= not base_period_half_out;	
 				base_period_quarter_out <= not base_period_quarter_out;
+				base_period_eighth_out <= not base_period_eighth_out;
 			else
 				base_counter <= base_counter + 1;
 			
 				-- CHECK SUB COUNTER VALUES
 				if(base_counter(25 downto 0) = base_half_count_max) then
-					base_period_half_out <= not base_period_half_out;        -- Toggle outputs except base_period	
+					base_period_half_out <= not base_period_half_out;     	-- 1/2 Base Period Mark	
 					base_period_quarter_out <= not base_period_quarter_out;
+					base_period_eighth_out <= not base_period_eighth_out;
 				end if;
 
-				if(base_counter(24 downto 0) = base_quarter_count_max) then
+				if(base_counter(24 downto 0) = base_quarter_count_max) then	-- 1/4 Base Period Mark	 
 					base_period_quarter_out <= not base_period_quarter_out;
+					base_period_eighth_out  <= not base_period_eighth_out;
 				end if;
 
-				if(base_counter(26 downto 0) = base_three_q_count_max) then
+				if(base_counter(26 downto 0) = base_three_q_count_max) then	-- 3/4 Base Period Mark
 					base_period_quarter_out <= not base_period_quarter_out;
+					base_period_eighth_out  <= not base_period_eighth_out;
 				end if;	
+
+				if(base_counter(23 downto 0) = base_eighth_count_max) then
+					base_period_eighth_out <= not base_period_eighth_out;	-- 1/8 Base Period Mark
+				end if;
+	
+				if(base_counter(25 downto 0) = base_three_8_count_max) then
+					base_period_eighth_out <= not base_period_eighth_out;	-- 3/8 Base Period Mark
+				end if;
+					
+				if(base_counter(25 downto 0) = base_five_8_count_max) then
+					base_period_eighth_out <= not base_period_eighth_out;	-- 5/8 Base Period Mark
+				end if;
+
+				if(base_counter(26 downto 0) = base_seven_8_count_max) then
+					base_period_eighth_out <= not base_period_eighth_out;	-- 7/8 Base Period Mark
+				end if;
+
 
 			end if;
 	
