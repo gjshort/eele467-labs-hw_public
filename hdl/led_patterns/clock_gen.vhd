@@ -26,7 +26,7 @@ entity clock_gen is
 		base_period_out         : out std_logic := '0';
 		base_period_half_out    : out std_logic := '0';
 		base_period_quarter_out : out std_logic := '0';
-		--base_period_double_out  : out std_logic;
+		base_period_double_out  : out std_logic	:= '0';
 		base_period_eighth_out  : out std_logic := '0'
 		--base_period_custom_out  : out std_logic
 	);
@@ -61,6 +61,8 @@ begin
 	base_half_count_max    <= resize(shift_right(base_count_max, 1), base_half_count_max'length);	
 	base_quarter_count_max <= resize(shift_right(base_count_max, 2), base_quarter_count_max'length);  -- Max count of base_2 multiples of base period are just shifts
 	base_eighth_count_max  <= resize(shift_right(base_count_max, 3), base_eighth_count_max'length);
+	
+	-- Additional counter points for the 1/4 and 1/8 periods
 	base_three_q_count_max <= resize(base_half_count_max, base_three_q_count_max'length) + resize(base_quarter_count_max, base_three_q_count_max'length);
 	base_three_8_count_max <= resize(base_quarter_count_max, base_three_8_count_max'length) + resize(base_eighth_count_max, base_three_8_count_max'length);
 	base_five_8_count_max  <= resize(base_half_count_max, base_five_8_count_max'length) + resize(base_eighth_count_max, base_five_8_count_max'length);
@@ -77,6 +79,9 @@ begin
 		elsif(rising_edge(clk)) then
 			
 			if(base_counter >= base_count_max) then	
+				if(base_period_out = '1') then
+					base_period_double_out <= not base_period_double_out;
+				end if;
 				base_counter    <= to_unsigned(0, base_counter'length);
 				base_period_out <= not base_period_out;			 -- Toggle all outputs
 				base_period_half_out <= not base_period_half_out;	
