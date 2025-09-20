@@ -23,8 +23,8 @@ entity clock_gen is
 		clk			: in  std_logic;
 		rst			: in  std_logic;	
 		base_period             : in  unsigned(7 downto 0); -- [u8.7] seconds
-		base_period_out         : out std_logic := '0'
-		--base_period_half_out    : out std_logic;
+		base_period_out         : out std_logic := '0';
+		base_period_half_out    : out std_logic := '0'
 		--base_period_quarter_out : out std_logic;
 		--base_period_double_out  : out std_logic;
 		--base_period_eighth_out  : out std_logic
@@ -53,8 +53,9 @@ architecture clock_gen_arch of clock_gen is
 
 begin
 
-	base_count_max <= resize((base_period) * (MIN_BASE_CLOCKS) / 2, base_count_max'length); -- Max count is half the base period so we can toggle twice per period
-	
+	base_count_max      <= resize((base_period) * (MIN_BASE_CLOCKS) / 2, base_count_max'length); -- Max count is half the base period so we can toggle twice per period
+	base_half_count_max <= resize(shift_right(base_count_max, 1), base_half_count_max'length);	
+
 	BASE_COUNTER_PROC : process(clk, rst) is
 
 	begin
@@ -65,11 +66,18 @@ begin
 	
 		elsif(rising_edge(clk)) then
 			
-			if(base_counter >= base_count_max) then
+			if(base_counter >= base_count_max) then	
 				base_counter    <= to_unsigned(0, base_counter'length);
-				base_period_out <= not base_period_out;
+				base_period_out <= not base_period_out;			 -- Toggle all outputs
+				base_period_half_out <= not base_period_half_out;
 			else
 				base_counter <= base_counter + 1;
+			
+				-- CHECK SUB COUNTER VALUES
+				if(base_counter(25 downto 0) = base_half_count_max) then
+					base_period_half_out <= not base_period_half_out; -- Toggle half of base period
+				end if;
+
 			end if;
 	
 		end if;
