@@ -4,10 +4,12 @@
 --
 -- Griffin Short
 --
--- Outputs toggle at their specified multiple of
--- base period. So the output period is really 
--- double that, but receiving components just need
--- to see some level shift, not a rising edge.
+-- Outputs toggle at half their specified multiple of
+-- base period. There is one large counter with a max
+-- value set by the number of clock cycles in the 
+-- base period. The divided versions of the base period
+-- output clock are created by looking at lower ranges
+-- of bits of the counter. 
 --
 ----------------------------------------------------
 
@@ -45,7 +47,7 @@ architecture clock_gen_arch of clock_gen is
 	signal base_half_count_max    : unsigned(25 downto 0); -- Max: 49,804,687
 	signal base_quarter_count_max : unsigned(24 downto 0); -- Max: 24,902,343
 	signal base_three_q_count_max : unsigned(26 downto 0); -- Max: 74,707,030
-	signal base_double_count_max  : unsigned(27 downto 0); -- Max: 199,218,750
+	--signal base_double_count_max  : unsigned(27 downto 0); -- Max: 199,218,750
 	signal base_eighth_count_max  : unsigned(23 downto 0); -- Max: 12,451,171
 	signal base_three_8_count_max : unsigned(25 downto 0); -- Max: 37,353,514
 	signal base_five_8_count_max  : unsigned(25 downto 0); -- Max: 62,255,858
