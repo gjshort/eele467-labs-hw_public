@@ -20,12 +20,13 @@ entity clock_gen is
 		SYSTEM_CLK_FREQUENCY : natural := 50_000_000
 	);
 	port (
-		base_period         : in  unsigned(7 downto 0); -- [u8.7] seconds
-		base_period_half    : out std_logic;
-		base_period_quarter : out std_logic;
-		base_period_double  : out std_logic;
-		base_period_eighth  : out std_logic;
-		base_period_custom  : out std_logic
+		base_period             : in  unsigned(7 downto 0); -- [u8.7] seconds
+		base_period_out         : out std_logic;
+		base_period_half_out    : out std_logic;
+		base_period_quarter_out : out std_logic;
+		base_period_double_out  : out std_logic;
+		base_period_eighth_out  : out std_logic
+		--base_period_custom_out  : out std_logic
 	);
 end entity clock_gen;
 
@@ -38,8 +39,17 @@ architecture clock_gen_arch of clock_gen is
 	--					 = 390,625
 	constant MIN_BASE_CLOCKS : natural := SYSTEM_CLK_FREQUENCY / (2 ** 7);
 
+	signal base_count         : unsigned(26 downto 0); -- Max: 99,609,375 clock cycles @ 50 MHz for [u8.7] secs 
+	signal base_half_count    : unsigned(25 downto 0); -- Max: 49,804,687
+	signal base_quarter_count : unsigned(24 downto 0); -- Max: 24,902,343
+	signal base_double_count  : unsigned(27 downto 0); -- Max: 199,218,750
+	signal base_eighth_count  : unsigned(23 downto 0); -- Max: 12,451,171
+	--signal base_custom_count  : unsigned;
+
 begin
 
+	base_count <= (base_period) * (MIN_BASE_CLOCKS);
+	
 
 
 end architecture;
