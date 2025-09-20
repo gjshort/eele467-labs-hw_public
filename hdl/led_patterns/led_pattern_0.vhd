@@ -12,11 +12,11 @@ use ieee.numeric_std.all;
 
 entity led_pattern_0 is
 	port (
-		clk		  : std_logic;
-		rst		  : std_logic;
-		transition_period : std_logic;
-		led_vector        : std_logic_vector(6 downto 0)
-	)
+		clk		  : in std_logic;
+		rst		  : in std_logic;
+		transition_period : in std_logic;
+		led_vector        : out std_logic_vector(6 downto 0)
+	);
 end entity led_pattern_0;
 
 architecture led_pattern_0_arch of led_pattern_0 is
@@ -42,7 +42,9 @@ begin
 		elsif(rising_edge(clk)) then
 			current_clock  <= transition_period;
 			last_clock     <= current_clock;
-			led_vector_int <= rotate_right(led_vector_int, 1);
+			if(detect_edge = '1') then
+				led_vector_int <= std_logic_vector(rotate_right(unsigned(led_vector_int), 1));
+			end if;
 		end if;
 
 	end process;
