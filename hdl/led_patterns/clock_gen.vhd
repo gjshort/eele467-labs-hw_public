@@ -27,8 +27,8 @@ entity clock_gen is
 		base_period_half_out    : out std_logic := '0';
 		base_period_quarter_out : out std_logic := '0';
 		base_period_double_out  : out std_logic	:= '0';
-		base_period_eighth_out  : out std_logic := '0'
-		--base_period_custom_out  : out std_logic
+		base_period_eighth_out  : out std_logic := '0';
+		base_period_custom_out  : out std_logic := '0'
 	);
 end entity clock_gen;
 
@@ -50,7 +50,6 @@ architecture clock_gen_arch of clock_gen is
 	signal base_three_8_count_max : unsigned(25 downto 0); -- Max: 37,353,514
 	signal base_five_8_count_max  : unsigned(25 downto 0); -- Max: 62,255,858
 	signal base_seven_8_count_max : unsigned(26 downto 0); -- Max: 87,158,201
-	--signal base_custom_count_max  : unsigned;
 
 	-- Counter for each output period
 	signal base_counter : unsigned(27 downto 0) := to_unsigned(0, base_count_max'length + 1); -- one extra bit for overflow
@@ -109,10 +108,12 @@ begin
 
 				if(base_counter(23 downto 0) = base_eighth_count_max) then
 					base_period_eighth_out <= not base_period_eighth_out;	-- 1/8 Base Period Mark
+					base_period_custom_out <= not base_period_custom_out;
 				end if;
 	
 				if(base_counter(25 downto 0) = base_three_8_count_max) then
-					base_period_eighth_out <= not base_period_eighth_out;	-- 3/8 Base Period Mark
+					base_period_eighth_out <= not base_period_eighth_out;	-- 3/8 Base Period Mark	
+					base_period_custom_out <= not base_period_custom_out;
 				end if;
 					
 				if(base_counter(25 downto 0) = base_five_8_count_max) then
@@ -120,7 +121,8 @@ begin
 				end if;
 
 				if(base_counter(26 downto 0) = base_seven_8_count_max) then
-					base_period_eighth_out <= not base_period_eighth_out;	-- 7/8 Base Period Mark
+					base_period_eighth_out <= not base_period_eighth_out;	-- 7/8 Base Period Mark	
+					base_period_custom_out <= not base_period_custom_out;
 				end if;
 
 
