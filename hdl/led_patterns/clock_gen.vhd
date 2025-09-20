@@ -67,6 +67,10 @@ begin
 	base_five_8_count_max  <= resize(base_half_count_max, base_five_8_count_max'length) + resize(base_eighth_count_max, base_five_8_count_max'length);
 	base_seven_8_count_max <= resize(base_three_q_count_max, base_seven_8_count_max'length) + resize(base_eighth_count_max, base_seven_8_count_max'length);	
 
+
+	-- Each output will toggle at the proper intervals specified by the counter values they are switched under
+	-- For example, the 1/4 base period switches at the 1/4, 1/2, 3/4, and 1x (base_period/2) intervals
+
 	BASE_COUNTER_PROC : process(clk, rst) is
 
 	begin
