@@ -48,6 +48,6 @@ begin
 	clk_tb <= not clk_tb after (CLK_PERIOD / 2);
 	rst_tb <= '0' after 50 ns;
 
-	transition_p_tb <= not transition_p_tb after 250 ns;
+	transition_p_tb <= not transition_p_tb after CLK_PERIOD;
 
 end architecture;
