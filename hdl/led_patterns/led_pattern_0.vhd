@@ -4,6 +4,9 @@
 --
 -- Griffin Short
 --
+-- Single LED rotates right. Updates
+-- occur on rising edge of 'transition period'
+--
 --------------------------------------
 
 library ieee;

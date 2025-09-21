@@ -4,6 +4,10 @@
 --
 -- Griffin Short
 --
+-- LEDs display 7-bit down counter.
+-- Updates occur on rising edge of
+-- 'transition period'
+--
 --------------------------------------
 
 library ieee;
