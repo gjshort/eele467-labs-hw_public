@@ -50,4 +50,4 @@ begin
 	end process;
 
 
-end architecture led_pattern_0_arch;
+end architecture led_pattern_1_arch;
