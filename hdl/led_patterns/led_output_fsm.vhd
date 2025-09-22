@@ -50,9 +50,16 @@ architecture led_output_fsm_arch of led_output_fsm is
 
 	signal one_sec_tim_enable : boolean := false;
 	signal one_sec_tim_done  : boolean := false;
+
+	type state is (PAT_0, PAT_1, PAT_2, PAT_3, PAT_4, SW_DISPLAY, HPS_CTRL);
+
+	signal current_state : state := PAT_0;
+	signal next_state    : state := PAT_0;
+	signal last_pattern  : state := PAT_0;
 	
 begin
 
+	-- One second timer to display switches during pattern transition
 	ONE_SEC_TIM : component timed_counter
 		generic map (
 			CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY,
@@ -65,9 +72,31 @@ begin
 		);
 
 
+	------------------------------------------------
 
+	STATE_TRANSITION : process(clk, rst) is
 
+	begin
 
+	end process;
+
+	------------------------------------------------
+
+	NEXT_STATE_LOGIC : process(all) is
+
+	begin
+
+	end process;
+
+	------------------------------------------------
+
+	OUTPUT_LOGIC : process(current_state) is
+
+	begin
+
+	end process;
+
+	------------------------------------------------
 
 
 
