@@ -78,6 +78,16 @@ begin
 
 	begin
 
+		if(rst = '1') then
+			current_state <= PAT_0;
+		elsif(rising_edge(clk)) then
+			current_state <= next_state;
+			case current_state is
+				when PAT_0 | PAT_1 | PAT_2 | PAT_3 | PAT_4 => last_pattern <= current_state;
+				when others => last_pattern <= last_pattern;
+			end case;
+		end if;
+
 	end process;
 
 	------------------------------------------------
@@ -85,6 +95,78 @@ begin
 	NEXT_STATE_LOGIC : process(all) is
 
 	begin
+
+		if(current_state = PAT_0) then
+			if(push_button = '1') then
+				next_state <= SW_DISPLAY; -- Display switches
+			elsif(hps_led_control = '1') then
+				next_state <= HPS_CTRL;   -- HPS Control of LEDs
+			else
+				next_state <= PAT_0;	  -- Keep state
+			end if;
+		
+		elsif(current_state = PAT_1) then
+			if(push_button = '1') then
+				next_state <= SW_DISPLAY; -- Display switches
+			elsif(hps_led_control = '1') then
+				next_state <= HPS_CTRL;   -- HPS Control of LEDs
+			else
+				next_state <= PAT_1;	  -- Keep state
+			end if;
+			
+		elsif(current_state = PAT_2) then	
+			if(push_button = '1') then
+				next_state <= SW_DISPLAY; -- Display switches
+			elsif(hps_led_control = '1') then
+				next_state <= HPS_CTRL;   -- HPS Control of LEDs
+			else
+				next_state <= PAT_2;	  -- Keep state
+			end if;
+			
+		elsif(current_state = PAT_3) then	
+			if(push_button = '1') then
+				next_state <= SW_DISPLAY; -- Display switches
+			elsif(hps_led_control = '1') then
+				next_state <= HPS_CTRL;   -- HPS Control of LEDs
+			else
+				next_state <= PAT_3;	  -- Keep state
+			end if;
+
+		elsif(current_state = PAT_4) then	
+			if(push_button = '1') then
+				next_state <= SW_DISPLAY; -- Display switches
+			elsif(hps_led_control = '1') then
+				next_state <= HPS_CTRL;   -- HPS Control of LEDs
+			else
+				next_state <= PAT_4;	  -- Keep state
+			end if;
+
+		elsif(current_state = SW_DISPLAY) then	
+			if(one_sec_tim_done = true) then
+				if(switches = "0000") then
+					next_state <= PAT_0;
+				elsif(switches = "0001") then
+					next_state <= PAT_1;      -- Go to proper led pattern state
+				elsif(switches = "0010") then
+					next_state <= PAT_2;
+				elsif(switches = "0011") then
+					next_state <= PAT_3;
+				elsif(switches = "0100") then
+					next_state <= PAT_4;
+				else
+					next_state <= last_pattern; -- Invalid switch state, go back to last pattern
+			else
+				next_state <= SW_DISPLAY; -- Wait for timer
+			end if;	
+
+		elsif(current_state = HPS_CTRL) then
+			if(hps_led_control = '0') then
+				next_state <= PAT_0;	  -- Back to FSM control
+			end if;
+		else
+			next_state <= PAT_0;		  -- Catch all	
+	
+		end if;
 
 	end process;
 
