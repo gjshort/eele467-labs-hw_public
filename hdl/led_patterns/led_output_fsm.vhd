@@ -35,7 +35,40 @@ entity led_output_fsm is
 end entity led_output_fsm;
 
 architecture led_output_fsm_arch of led_output_fsm is
+	
+	component timed_counter is
+		generic (
+			CLK_FREQUENCY : natural := 50_000_000;
+			COUNT_TIME    : time
+		);
+		port (
+			clk    : in  std_logic;
+			enable : in  boolean;
+			done   : out boolean
+		);
+	end component;
 
+	signal one_sec_tim_enable : boolean := false;
+	signal one_sec_tim_done  : boolean := false;
+	
 begin
+
+	ONE_SEC_TIM : component timed_counter
+		generic map (
+			CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY,
+			COUNT_TIME    => 1 sec
+		)
+		port map (
+			clk    => clk,
+			enable => one_sec_tim_enable,
+			done   => one_sec_tim_done
+		);
+
+
+
+
+
+
+
 
 end architecture led_output_fsm_arch;
