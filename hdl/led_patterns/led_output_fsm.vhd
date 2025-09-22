@@ -24,6 +24,7 @@ entity led_output_fsm is
 		switches 	: in  std_logic_vector(3 downto 0);
 		hps_led_control : in  boolean;
 		led_reg 	: in  std_logic_vector(7 downto 0);
+		base_period_sig : in  std_logic;
 		pattern_0	: in  std_logic_vector(6 downto 0);	
 		pattern_1	: in  std_logic_vector(6 downto 0);	
 		pattern_2	: in  std_logic_vector(6 downto 0);
