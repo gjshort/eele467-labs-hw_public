@@ -27,7 +27,61 @@ entity led_patterns is
 end entity led_patterns;
 
 architecture led_patterns_arch of led_patterns is
+	
+	component clock_gen is
+		generic (
+			SYSTEM_CLK_FREQUENCY : natural := 50_000_000
+		);
+		port (
+			clk			: in  std_logic;
+			rst			: in  std_logic;	
+			base_period             : in  unsigned(7 downto 0); -- [u8.7] seconds
+			base_period_out         : out std_logic := '0';
+			base_period_half_out    : out std_logic := '0';
+			base_period_quarter_out : out std_logic := '0';
+			base_period_double_out  : out std_logic	:= '0';
+			base_period_eighth_out  : out std_logic := '0';
+			base_period_custom_out  : out std_logic := '0'
+		);
+	end component clock_gen;
+	
+	signal base_period_int	       : std_logic := '0';
+	signal base_period_half_int    : std_logic := '0';
+	signal base_period_quarter_int : std_logic := '0';
+	signal base_period_double_int  : std_logic := '0';
+	signal base_period_eighth_int  : std_logic := '0';
+	signal base_period_custom_int  : std_logic := '0';
+	
+
+
+
+
+
+
 
 begin
+
+	CLK_GEN : component clock_gen
+		generic map (
+			SYSTEM_CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY
+		)
+		port map (
+			clk 			=> clk,
+			rst 			=> rst,
+			base_period 		=> base_period,
+			base_period_out 	=> base_period_int,
+			base_period_half_out 	=> base_period_half_int,
+			base_period_quarter_out => base_period_quarter_int,
+			base_period_double_out 	=> base_period_double_int,
+			base_period_eighth_out 	=> base_period_eighth_int,
+			base_period_custom_out 	=> base_period_custom_int
+		);
+
+
+
+
+
+
+
 
 end architecture led_patterns_arch;	
