@@ -63,7 +63,7 @@ begin
 	ONE_SEC_TIM : component timed_counter
 		generic map (
 			CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY,
-			COUNT_TIME    => 1 us
+			COUNT_TIME    => 1 sec
 		)
 		port map (
 			clk    => clk,
