@@ -30,7 +30,7 @@ entity led_output_fsm is
 		pattern_2	: in  std_logic_vector(6 downto 0);
 		pattern_3	: in  std_logic_vector(6 downto 0);
 		pattern_4	: in  std_logic_vector(6 downto 0);
-		led 		: out std_logic_vector(6 downto 0)
+		led 		: out std_logic_vector(7 downto 0)
 	);
 end entity led_output_fsm;
 
@@ -175,6 +175,25 @@ begin
 	OUTPUT_LOGIC : process(current_state) is
 
 	begin
+
+		if(current_state = PAT_0) then
+			led <= base_period_sig & pattern_0;
+		elsif(current_state = PAT_1) then
+			led <= base_period_sig & pattern_1;	
+		elsif(current_state = PAT_2) then
+			led <= base_period_sig & pattern_2; -- Display respective pattern
+		elsif(current_state = PAT_3) then
+			led <= base_period_sig & pattern_3;
+		elsif(current_state = PAT_4) then
+			led <= base_period_sig & pattern_4;
+		elsif(current_state = SW_DISPLAY) then
+			led(3 downto 0) <= switches;
+			led(7 downto 4) <= "0000";	    -- Display switch values
+		elsif(current_state = HPS_CTRL) then
+			led <= led_reg;			    -- LEDs set by led_reg
+		else
+			led <= base_period_sig & pattern_0;
+		end if;
 
 	end process;
 
