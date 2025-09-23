@@ -177,27 +177,33 @@ begin
 
 	------------------------------------------------
 
-	OUTPUT_LOGIC : process(current_state) is
+	OUTPUT_LOGIC : process(all) is
 
 	begin
 
 		if(current_state = PAT_0) then
-			led <= base_period_sig & pattern_0;
+			led(6 downto 0) <= pattern_0;
+			led(7) 		<= base_period_sig;
 		elsif(current_state = PAT_1) then
-			led <= base_period_sig & pattern_1;	
+			led(6 downto 0) <= pattern_1;
+			led(7) 		<= base_period_sig;
 		elsif(current_state = PAT_2) then
-			led <= base_period_sig & pattern_2; -- Display respective pattern
+			led(6 downto 0) <= pattern_2; -- Display respective pattern
+			led(7) 		<= base_period_sig;
 		elsif(current_state = PAT_3) then
-			led <= base_period_sig & pattern_3;
+			led(6 downto 0) <= pattern_3;
+			led(7) 		<= base_period_sig;
 		elsif(current_state = PAT_4) then
-			led <= base_period_sig & pattern_4;
+			led(6 downto 0) <= pattern_4;
+			led(7) 		<= base_period_sig;
 		elsif(current_state = SW_DISPLAY) then
 			led(3 downto 0) <= switches;
 			led(7 downto 4) <= "0000";	    -- Display switch values
 		elsif(current_state = HPS_CTRL) then
 			led <= led_reg;			    -- LEDs set by led_reg
 		else
-			led <= base_period_sig & pattern_0;
+			led(6 downto 0) <= pattern_0;	    -- Catch all
+			led(7) 		<= base_period_sig;
 		end if;
 
 	end process;
