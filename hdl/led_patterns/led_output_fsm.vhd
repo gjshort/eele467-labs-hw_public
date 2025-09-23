@@ -63,7 +63,7 @@ begin
 	ONE_SEC_TIM : component timed_counter
 		generic map (
 			CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY,
-			COUNT_TIME    => 1 sec
+			COUNT_TIME    => 1 us
 		)
 		port map (
 			clk    => clk,
@@ -143,6 +143,7 @@ begin
 
 		elsif(current_state = SW_DISPLAY) then	
 			if(one_sec_tim_done = true) then
+				one_sec_tim_enable <= false;
 				if(switches = "0000") then
 					next_state <= PAT_0;
 				elsif(switches = "0001") then
@@ -156,8 +157,11 @@ begin
 				else
 					next_state <= last_pattern; -- Invalid switch state, go back to last pattern
 				end if;
+			elsif(one_sec_tim_enable = false) then
+				one_sec_tim_enable <= true;    	    -- Enable timer
+				next_state <= SW_DISPLAY;
 			else
-				next_state <= SW_DISPLAY; -- Wait for timer
+				next_state <= SW_DISPLAY; 	    -- Wait for timer
 			end if;	
 
 		elsif(current_state = HPS_CTRL) then

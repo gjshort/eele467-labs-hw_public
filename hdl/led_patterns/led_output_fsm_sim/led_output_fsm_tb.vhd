@@ -45,13 +45,13 @@ architecture led_output_fsm_tb_arch of led_output_fsm_tb is
 	signal push_button_tb 	  : std_logic := '0';
 	signal switches_tb 	  : std_logic_vector(3 downto 0) := "0000";
 	signal hps_led_control_tb : boolean := false;
-	signal led_reg_tb 	  : std_logic_vector(7 downto 0) := x"00";
+	signal led_reg_tb 	  : std_logic_vector(7 downto 0) := x"AA";
 	signal base_period_sig_tb : std_logic := '0';
-	signal pattern_0_tb	  : std_logic_vector(6 downto 0) := "0000000";	
-	signal pattern_1_tb	  : std_logic_vector(6 downto 0) := "0000001";	
-	signal pattern_2_tb	  : std_logic_vector(6 downto 0) := "0000010";
-	signal pattern_3_tb	  : std_logic_vector(6 downto 0) := "0000011";
-	signal pattern_4_tb	  : std_logic_vector(6 downto 0) := "0000100";
+	signal pattern_0_tb	  : std_logic_vector(6 downto 0) := "0110110";	
+	signal pattern_1_tb	  : std_logic_vector(6 downto 0) := "1000001";	
+	signal pattern_2_tb	  : std_logic_vector(6 downto 0) := "0011100";
+	signal pattern_3_tb	  : std_logic_vector(6 downto 0) := "1101011";
+	signal pattern_4_tb	  : std_logic_vector(6 downto 0) := "0001000";
 	signal led_tb 		  : std_logic_vector(7 downto 0) := x"00";
 	
 begin
@@ -79,6 +79,32 @@ begin
 	clk_tb <= not clk_tb after (CLK_PERIOD / 2);
 	rst_tb <= '0' after (CLK_PERIOD * 3);
 	base_period_sig_tb <= not base_period_sig_tb after (CLK_PERIOD * 4);
+	
+	STIMULI : process is
+
+	begin
+		-----------------------------------
+		print("HPS Control");
+		wait_for_clock_edge(clk_tb);
+		hps_led_control_tb <= true;
+		wait_for_clock_edges(clk_tb, 5);
+		-----------------------------------
+		print("HPS Control -> Pattern 0 -> Pattern 1");
+		hps_led_control_tb <= false;
+		wait_for_clock_edges(clk_tb, 4);
+		switches_tb <= "0001";
+		wait_for_clock_edge(clk_tb);
+		push_button_tb <= '1';
+		wait_for_clock_edge(clk_tb);
+		push_button_tb <= '0';
+		wait until (led_tb(6 downto 0) = pattern_1_tb);
+		wait_for_clock_edges(clk_tb, 5);
+		-----------------------------------
+
+
+		std.env.finish;
+
+	end process;
 
 
 end architecture;
