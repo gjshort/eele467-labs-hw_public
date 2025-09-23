@@ -119,6 +119,29 @@ begin
 		push_button_tb <= '0';
 		wait until (led_tb(6 downto 0) = pattern_2_tb);
 		wait_for_clock_edges(clk_tb, 15);
+		-----------------------------------				
+		print("Pattern 2 -> Pattern 3 -> Pattern 4");		
+		wait_for_clock_edges(clk_tb, 15);
+		switches_tb <= "0011";
+		wait_for_clock_edge(clk_tb);
+		push_button_tb <= '1';
+		wait_for_clock_edge(clk_tb);
+		push_button_tb <= '0';
+		wait until (led_tb(6 downto 0) = pattern_3_tb);
+		wait_for_clock_edges(clk_tb, 15);
+	
+		switches_tb <= "0100";
+		wait_for_clock_edge(clk_tb);
+		push_button_tb <= '1';
+		wait_for_clock_edge(clk_tb);
+		push_button_tb <= '0';
+		wait until (led_tb(6 downto 0) = pattern_4_tb);
+		wait_for_clock_edges(clk_tb, 15);
+		-----------------------------------
+		print("Pattern 4 -> HPS Control");
+		wait_for_clock_edges(clk_tb, 15);
+		hps_led_control_tb <= true;
+		wait_for_clock_edges(clk_tb, 15);
 		-----------------------------------
 
 		std.env.finish;
