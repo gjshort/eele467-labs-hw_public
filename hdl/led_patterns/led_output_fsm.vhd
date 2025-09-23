@@ -99,7 +99,7 @@ begin
 		if(current_state = PAT_0) then
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
-			elsif(hps_led_control = '1') then
+			elsif(hps_led_control = true) then
 				next_state <= HPS_CTRL;   -- HPS Control of LEDs
 			else
 				next_state <= PAT_0;	  -- Keep state
@@ -108,7 +108,7 @@ begin
 		elsif(current_state = PAT_1) then
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
-			elsif(hps_led_control = '1') then
+			elsif(hps_led_control = true) then
 				next_state <= HPS_CTRL;   -- HPS Control of LEDs
 			else
 				next_state <= PAT_1;	  -- Keep state
@@ -117,7 +117,7 @@ begin
 		elsif(current_state = PAT_2) then	
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
-			elsif(hps_led_control = '1') then
+			elsif(hps_led_control = true) then
 				next_state <= HPS_CTRL;   -- HPS Control of LEDs
 			else
 				next_state <= PAT_2;	  -- Keep state
@@ -126,7 +126,7 @@ begin
 		elsif(current_state = PAT_3) then	
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
-			elsif(hps_led_control = '1') then
+			elsif(hps_led_control = true) then
 				next_state <= HPS_CTRL;   -- HPS Control of LEDs
 			else
 				next_state <= PAT_3;	  -- Keep state
@@ -135,7 +135,7 @@ begin
 		elsif(current_state = PAT_4) then	
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
-			elsif(hps_led_control = '1') then
+			elsif(hps_led_control = true) then
 				next_state <= HPS_CTRL;   -- HPS Control of LEDs
 			else
 				next_state <= PAT_4;	  -- Keep state
@@ -155,12 +155,13 @@ begin
 					next_state <= PAT_4;
 				else
 					next_state <= last_pattern; -- Invalid switch state, go back to last pattern
+				end if;
 			else
 				next_state <= SW_DISPLAY; -- Wait for timer
 			end if;	
 
 		elsif(current_state = HPS_CTRL) then
-			if(hps_led_control = '0') then
+			if(hps_led_control = false) then
 				next_state <= PAT_0;	  -- Back to FSM control
 			end if;
 		else

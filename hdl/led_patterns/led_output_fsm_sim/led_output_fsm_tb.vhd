@@ -65,7 +65,7 @@ begin
 			rst 		=> rst_tb,
 			push_button 	=> push_button_tb,
 			switches 	=> switches_tb,
-			hps_led_control => hps_led_control,
+			hps_led_control => hps_led_control_tb,
 			led_reg 	=> led_reg_tb,
 			base_period_sig => base_period_sig_tb,
 			pattern_0 	=> pattern_0_tb,
@@ -77,6 +77,8 @@ begin
 		);
 
 	clk_tb <= not clk_tb after (CLK_PERIOD / 2);
-	rst_tb <= '0' after 50 ns;
+	rst_tb <= '0' after (CLK_PERIOD * 3);
+	base_period_sig_tb <= not base_period_sig_tb after (CLK_PERIOD * 4);
+
 
 end architecture;
