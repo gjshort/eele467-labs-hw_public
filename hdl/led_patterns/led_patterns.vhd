@@ -76,6 +76,21 @@ architecture led_patterns_arch of led_patterns is
 
 	signal led_vector_pat_1 : std_logic_vector(6 downto 0) := "0000000";
 
+	
+	component led_pattern_2 is
+		port (
+			clk		  : in std_logic;
+			rst		  : in std_logic;
+			transition_period : in std_logic;
+			led_vector        : out std_logic_vector(6 downto 0)
+		);
+	end component led_pattern_2;
+
+	signal led_vector_pat_2 : std_logic_vector(6 downto 0) := "0000000";
+
+
+
+
 begin
 
 	CLK_GEN : component clock_gen
@@ -97,21 +112,29 @@ begin
 	
 	PAT_0 : component led_pattern_0  -- PATTERN 0 runs at 1/2 base period
 		port map (
-			clk => clk,
-			rst => rst,
+			clk 		  => clk,
+			rst 		  => rst,
 			transition_period => base_period_half_int,
-			led_vector => led_vector_pat_0
+			led_vector 	  => led_vector_pat_0
 		);
 
 	
 	PAT_1 : component led_pattern_1  -- PATTERN 1 runs at 1/4 base period
 		port map (
-			clk => clk,
-			rst => rst,
+			clk 		  => clk,
+			rst 		  => rst,
 			transition_period => base_period_quarter_int,
-			led_vector => led_vector_pat_1
+			led_vector 	  => led_vector_pat_1
 		);
 	
+
+	PAT_2 : component led_pattern_2  -- PATTERN 2 runs at 2* base period
+		port map (
+			clk 		  => clk,
+			rst 		  => rst,
+			transition_period => base_period_double_int,
+			led_vector 	  => led_vector_pat_2
+		);
 
 
 
