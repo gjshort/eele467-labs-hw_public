@@ -113,7 +113,7 @@ architecture led_patterns_arch of led_patterns is
 	signal led_vector_pat_4 : std_logic_vector(6 downto 0) := "0000000";
 
 	
-	entity async_conditioner is
+	component async_conditioner is
 		generic (
 			CLK_FREQUENCY : positive := 50_000_000;
 			DEBOUNCE_TIME : time     := 100 ms
@@ -124,9 +124,31 @@ architecture led_patterns_arch of led_patterns is
 			async : in  std_logic;
 			sync  : out std_logic
 		);
-	end entity async_conditioner;
+	end component async_conditioner;
 
 	signal push_button_sync : std_logic := '0';	
+
+		
+	component led_output_fsm is
+		generic (
+			SYSTEM_CLK_FREQUENCY : natural := 50_000_000
+		);
+		port (
+			clk 		: in  std_logic;
+			rst 		: in  std_logic;
+			push_button 	: in  std_logic;
+			switches 	: in  std_logic_vector(3 downto 0);
+			hps_led_control : in  boolean;
+			led_reg 	: in  std_logic_vector(7 downto 0);
+			base_period_sig : in  std_logic;
+			pattern_0	: in  std_logic_vector(6 downto 0);	
+			pattern_1	: in  std_logic_vector(6 downto 0);	
+			pattern_2	: in  std_logic_vector(6 downto 0);
+			pattern_3	: in  std_logic_vector(6 downto 0);
+			pattern_4	: in  std_logic_vector(6 downto 0);
+			led 		: out std_logic_vector(7 downto 0)
+		);
+	end component led_output_fsm;
 
 begin
 
@@ -205,5 +227,25 @@ begin
 		);
 	
 
+	LED_FSM : component led_output_fsm
+		generic map (
+			SYSTEM_CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY
+		)
+		port (
+			clk 		=> clk,
+			rst 		=> rst,
+			push_button 	=> push_button_sync,
+			switches 	=> switches,
+			hps_led_control => hps_led_control,
+			led_reg 	=> led_reg,
+			base_period_sig => base_period_int,
+			pattern_0	=> led_vector_pat_0,	
+			pattern_1	=> led_vector_pat_1,	
+			pattern_2	=> led_vector_pat_2,
+			pattern_3	=> led_vector_pat_3,
+			pattern_4	=> led_vector_pat_4,
+			led 		=> led
+		);
+	end component led_output_fsm;
 
 end architecture led_patterns_arch;	
