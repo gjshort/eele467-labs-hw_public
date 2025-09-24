@@ -25,7 +25,8 @@ end entity;
 architecture timed_counter_arch of timed_counter is
 
 	-- Number of clock cycles to count for the timer
-	constant COUNTER_LIMIT : natural := ((CLK_FREQUENCY * COUNT_TIME) / 1 sec);
+	constant CLOCK_PERIOD  : time := (1 sec / CLK_FREQUENCY);
+	constant COUNTER_LIMIT : natural := (COUNT_TIME / CLOCK_PERIOD);
 	
 	signal counter : natural range 0 to COUNTER_LIMIT := 0;
 

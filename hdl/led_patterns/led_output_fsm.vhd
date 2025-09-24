@@ -48,6 +48,7 @@ architecture led_output_fsm_arch of led_output_fsm is
 		);
 	end component;
 
+	constant one_sec_count_time : time := 1 sec;
 	signal one_sec_tim_enable : boolean := false;
 	signal one_sec_tim_done  : boolean := false;
 
@@ -63,7 +64,7 @@ begin
 	ONE_SEC_TIM : component timed_counter
 		generic map (
 			CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY,
-			COUNT_TIME    => 1 sec
+			COUNT_TIME    => one_sec_count_time
 		)
 		port map (
 			clk    => clk,

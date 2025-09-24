@@ -12,7 +12,7 @@ use ieee.numeric_std.all;
 
 entity led_patterns is
 	generic (
-		SYSTEM_CLK_FREQUENCY : natural := 50_000_000;
+		SYSTEM_CLK_FREQUENCY : natural := 50_000_000
 	);
 	port (
 		clk 		: in std_logic;
@@ -20,7 +20,7 @@ entity led_patterns is
 		push_button 	: in std_logic;
 		switches 	: in std_logic_vector(3 downto 0);
 		hps_led_control : in boolean;
-		base_period 	: in unsigned(7 downto 0) -- [u8.7]
+		base_period 	: in unsigned(7 downto 0); -- [u8.7]
 		led_reg 	: in std_logic_vector(7 downto 0);
 		led 		: out std_logic_vector(7 downto 0)
 	);
@@ -126,6 +126,7 @@ architecture led_patterns_arch of led_patterns is
 		);
 	end component async_conditioner;
 
+	constant DB_TIME 		   : time      := 100 ms;
 	signal push_button_sync : std_logic := '0';	
 
 		
@@ -200,7 +201,7 @@ begin
 		port map (
 			clk 		  => clk,
 			rst 		  => rst,
-			transition_period => base_period_double_int,
+			transition_period => base_period_eighth_int,
 			led_vector 	  => led_vector_pat_3
 		);
 
@@ -209,7 +210,7 @@ begin
 		port map (
 			clk 		  => clk,
 			rst 		  => rst,
-			transition_period => base_period_double_int,
+			transition_period => base_period_custom_int,
 			led_vector 	  => led_vector_pat_4
 		);
 
@@ -217,7 +218,7 @@ begin
 	ASYNC_COND : component async_conditioner
 		generic map (
 			CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY,
-			DEBOUNCE_TIME => 100 ms
+			DEBOUNCE_TIME => DB_TIME
 		)
 		port map (
 			clk   => clk,
@@ -231,7 +232,7 @@ begin
 		generic map (
 			SYSTEM_CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY
 		)
-		port (
+		port map (
 			clk 		=> clk,
 			rst 		=> rst,
 			push_button 	=> push_button_sync,
@@ -246,6 +247,5 @@ begin
 			pattern_4	=> led_vector_pat_4,
 			led 		=> led
 		);
-	end component led_output_fsm;
 
 end architecture led_patterns_arch;	
