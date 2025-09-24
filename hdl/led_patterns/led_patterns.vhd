@@ -52,10 +52,18 @@ architecture led_patterns_arch of led_patterns is
 	signal base_period_eighth_int  : std_logic := '0';
 	signal base_period_custom_int  : std_logic := '0';
 	
+	
+	component led_pattern_0 is
+		port (
+			clk		  : in std_logic;
+			rst		  : in std_logic;
+			transition_period : in std_logic;
+			led_vector        : out std_logic_vector(6 downto 0)
+		);
+	end component led_pattern_0;
 
-
-
-
+	signal led_vector_pat_0 : std_logic_vector(6 downto 0);
+	
 
 
 
@@ -77,7 +85,14 @@ begin
 			base_period_custom_out 	=> base_period_custom_int
 		);
 
-
+	
+	PAT_0 : component led_pattern_0  -- PATTERN 0 runs at 1/2 base period
+		port map (
+			clk => clk,
+			rst => rst,
+			transition_period => base_period_half_int,
+			led_vector => led_vector_pat_0
+		);
 
 
 
