@@ -80,11 +80,56 @@ end entity de10nano_top;
 
 architecture de10nano_arch of de10nano_top is
 
+	constant FPGA_CLK1_FREQ : natural := 50_000_000;
+
+	component led_patterns is
+	generic (
+		SYSTEM_CLK_FREQUENCY : natural := 50_000_000
+	);
+	port (
+		clk 		: in std_logic;
+		rst 		: in std_logic;
+		push_button 	: in std_logic;
+		switches 	: in std_logic_vector(3 downto 0);
+		hps_led_control : in boolean;
+		base_period 	: in unsigned(7 downto 0); -- [u8.7]
+		led_reg 	: in std_logic_vector(7 downto 0);
+		led 		: out std_logic_vector(7 downto 0)
+	);
+	end component led_patterns;
+
+	signal push_button_0 : std_logic;
+	signal push_button_1 : std_logic;
+	
+	-- Temp for lab 4
+	signal hps_led_control : boolean := false;
+	signal base_period_reg : unsigned(7 downto 0) := "00100000"; -- [u8.7] = 0.25 sec
+	signal led_reg 		  : std_logic_vector(7 downto 0) := x"00";
+	
 begin
 
+----------- LAB 2 -------------------
   -- Add VDHL code to connect the four switches (SW) to four LEDs
-
-  led(3 downto 0) <= sw(3 downto 0);
-  led(7 downto 4) <= "0000";
+  --led(3 downto 0) <= sw(3 downto 0);
+  --led(7 downto 4) <= "0000";
+-------------------------------------
+	
+	push_button_0 <= not push_button_n(0);
+	push_button_1 <= not push_button_n(1);
+	
+	LED_PAT : component led_patterns
+		generic map (
+			SYSTEM_CLK_FREQUENCY => FPGA_CLK1_FREQ
+		)
+		port map (
+			clk 			    => fpga_clk1_50,
+			rst 				 => push_button_0,
+			push_button 	 => push_button_1,
+			switches 		 => sw,
+			hps_led_control => hps_led_control,
+			base_period 	 => base_period_reg,
+			led_reg 			 => led_reg,
+			led 				 => led
+		);
   
 end architecture de10nano_arch;
