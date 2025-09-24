@@ -112,6 +112,22 @@ architecture led_patterns_arch of led_patterns is
 	
 	signal led_vector_pat_4 : std_logic_vector(6 downto 0) := "0000000";
 
+	
+	entity async_conditioner is
+		generic (
+			CLK_FREQUENCY : positive := 50_000_000;
+			DEBOUNCE_TIME : time     := 100 ms
+		);
+		port (
+			clk   : in  std_logic;
+			rst   : in  std_logic;
+			async : in  std_logic;
+			sync  : out std_logic
+		);
+	end entity async_conditioner;
+
+	signal push_button_sync : std_logic := '0';	
+
 begin
 
 	CLK_GEN : component clock_gen
@@ -176,6 +192,18 @@ begin
 		);
 
 
+	ASYNC_COND : component async_conditioner
+		generic map (
+			CLK_FREQUENCY => SYSTEM_CLK_FREQUENCY,
+			DEBOUNCE_TIME => 100 ms
+		)
+		port map (
+			clk   => clk,
+			rst   => rst,
+			async => push_button,
+			sync  => push_button_sync
+		);
+	
 
 
 end architecture led_patterns_arch;	
