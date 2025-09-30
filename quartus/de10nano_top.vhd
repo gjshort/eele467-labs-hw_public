@@ -102,9 +102,9 @@ architecture de10nano_arch of de10nano_top is
 	signal push_button_1 : std_logic;
 	
 	-- Temp for lab 4
-	signal hps_led_control : boolean := false;
-	signal base_period_reg : unsigned(7 downto 0) := "00100000"; -- [u8.7] = 0.25 sec
-	signal led_reg 		  : std_logic_vector(7 downto 0) := x"00";
+	constant hps_led_control : boolean := false;
+	constant base_period_reg : unsigned(7 downto 0) := "00100000"; -- [u8.7] = 0.25 sec
+	constant led_reg 		  : std_logic_vector(7 downto 0) := x"00";
 	
 begin
 

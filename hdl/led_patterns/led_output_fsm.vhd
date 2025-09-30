@@ -83,10 +83,6 @@ begin
 			current_state <= PAT_0;
 		elsif(rising_edge(clk)) then
 			current_state <= next_state;
-			case current_state is
-				when PAT_0 | PAT_1 | PAT_2 | PAT_3 | PAT_4 => last_pattern <= current_state;
-				when others => last_pattern <= last_pattern;
-			end case;
 		end if;
 
 	end process;
@@ -98,6 +94,7 @@ begin
 	begin
 
 		if(current_state = PAT_0) then
+			one_sec_tim_enable <= false;
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
 			elsif(hps_led_control = true) then
@@ -107,6 +104,7 @@ begin
 			end if;
 		
 		elsif(current_state = PAT_1) then
+			one_sec_tim_enable <= false;
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
 			elsif(hps_led_control = true) then
@@ -115,7 +113,8 @@ begin
 				next_state <= PAT_1;	  -- Keep state
 			end if;
 			
-		elsif(current_state = PAT_2) then	
+		elsif(current_state = PAT_2) then
+			one_sec_tim_enable <= false;
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
 			elsif(hps_led_control = true) then
@@ -124,7 +123,8 @@ begin
 				next_state <= PAT_2;	  -- Keep state
 			end if;
 			
-		elsif(current_state = PAT_3) then	
+		elsif(current_state = PAT_3) then
+			one_sec_tim_enable <= false;	
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
 			elsif(hps_led_control = true) then
@@ -134,6 +134,7 @@ begin
 			end if;
 
 		elsif(current_state = PAT_4) then	
+			one_sec_tim_enable <= false;
 			if(push_button = '1') then
 				next_state <= SW_DISPLAY; -- Display switches
 			elsif(hps_led_control = true) then
@@ -162,14 +163,19 @@ begin
 				one_sec_tim_enable <= true;    	    -- Enable timer
 				next_state <= SW_DISPLAY;
 			else
+				one_sec_tim_enable <= true;
 				next_state <= SW_DISPLAY; 	    -- Wait for timer
 			end if;	
 
 		elsif(current_state = HPS_CTRL) then
+			one_sec_tim_enable <= false;
 			if(hps_led_control = false) then
 				next_state <= PAT_0;	  -- Back to FSM control
+			else 
+				next_state <= HPS_CTRL; -- Keep State
 			end if;
 		else
+			one_sec_tim_enable <= false;
 			next_state <= PAT_0;		  -- Catch all	
 	
 		end if;
@@ -185,28 +191,41 @@ begin
 		if(current_state = PAT_0) then
 			led(6 downto 0) <= pattern_0;
 			led(7) 		<= base_period_sig;
+			last_pattern <= PAT_0;
 		elsif(current_state = PAT_1) then
 			led(6 downto 0) <= pattern_1;
 			led(7) 		<= base_period_sig;
+			last_pattern <= PAT_1;
 		elsif(current_state = PAT_2) then
 			led(6 downto 0) <= pattern_2; -- Display respective pattern
 			led(7) 		<= base_period_sig;
+			last_pattern <= PAT_2;
 		elsif(current_state = PAT_3) then
 			led(6 downto 0) <= pattern_3;
 			led(7) 		<= base_period_sig;
+			last_pattern <= PAT_3;
 		elsif(current_state = PAT_4) then
 			led(6 downto 0) <= pattern_4;
 			led(7) 		<= base_period_sig;
+			last_pattern <= PAT_4;
 		elsif(current_state = SW_DISPLAY) then
 			led(3 downto 0) <= switches;
 			led(7 downto 4) <= "0000";	    -- Display switch values
+			last_pattern <= last_pattern;
 		elsif(current_state = HPS_CTRL) then
 			led <= led_reg;			    -- LEDs set by led_reg
+			last_pattern <= PAT_0;
 		else
 			led(6 downto 0) <= pattern_0;	    -- Catch all
 			led(7) 		<= base_period_sig;
+			last_pattern <= PAT_0;
 		end if;
 
+--		case current_state is
+--				when PAT_0 | PAT_1 | PAT_2 | PAT_3 | PAT_4 => last_pattern <= current_state;
+--				when others => last_pattern <= last_pattern;
+--		end case;
+		
 	end process;
 
 	------------------------------------------------
