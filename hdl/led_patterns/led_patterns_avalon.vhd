@@ -15,22 +15,63 @@ entity led_patterns_avalon is
 		rst : in std_logic;
 		
 		-- avalon memory-mapped slave interface
-		avs_read : in std_logic;
-		avs_write : in std_logic;
-		avs_address : in std_logic_vector(1 downto 0);
-		avs_readdata : out std_logic_vector(31 downto 0);
-		avs_writedata : in std_logic_vector(31 downto 0);
+		avs_read 	: in  std_logic;
+		avs_write 	: in  std_logic;
+		avs_address 	: in  std_logic_vector(1 downto 0);
+		avs_readdata 	: out std_logic_vector(31 downto 0);
+		avs_writedata 	: in  std_logic_vector(31 downto 0);
 
 		-- external I/O; export to top level
-		push_button : in std_logic;
-		switches : in std_logic_vector(3 downto 0);
-		led : out std_logic_vector(7 downto 0)
-);
+		push_button	: in  std_logic;
+		switches 	: in  std_logic_vector(3 downto 0);
+		led 		: out std_logic_vector(7 downto 0)
+	);
 end entity led_patterns_avalon;
 
 architecture led_patterns_avalon_arch of led_patterns_avalon is
+	
+	component led_patterns is
+		generic (
+			SYSTEM_CLK_FREQUENCY : natural := 50_000_000
+		);
+		port (
+			clk 		: in std_logic;
+			rst 		: in std_logic;
+			push_button 	: in std_logic;
+			switches 	: in std_logic_vector(3 downto 0);
+			hps_led_control : in boolean;
+			base_period 	: in unsigned(7 downto 0); -- [u8.7]
+			led_reg 	: in std_logic_vector(7 downto 0);
+			led 		: out std_logic_vector(7 downto 0)
+		);
+	end component led_patterns;
+
+	constant FPGA_CLK1_FREQUENCY : natural := 50_000_000;
 
 begin
+
+
+	LED_PAT_FAB : component led_patterns
+		generic map (
+			SYSTEM_CLK_FREQUENCY => FPGA_CLK1_FREQUENCY
+		)
+		port map (
+			clk => clk,
+			rst => rst,
+			push_button => push_button,
+			switches => switches,
+			hps_led_control =>
+			base_period =>
+			led_reg =>
+			led => led
+		);
+
+
+
+
+
+
+
 
 
 
