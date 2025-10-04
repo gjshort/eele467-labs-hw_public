@@ -17,7 +17,7 @@ entity led_patterns_avalon is
 		-- avalon memory-mapped slave interface
 		avs_read 	: in  std_logic;
 		avs_write 	: in  std_logic;
-		avs_address 	: in  std_logic_vector(1 downto 0);
+		avs_address 	: in  std_logic_vector(1 downto 0); -- num of registers
 		avs_readdata 	: out std_logic_vector(31 downto 0);
 		avs_writedata 	: in  std_logic_vector(31 downto 0);
 
@@ -47,6 +47,12 @@ architecture led_patterns_avalon_arch of led_patterns_avalon is
 	end component led_patterns;
 
 	constant FPGA_CLK1_FREQUENCY : natural := 50_000_000;
+
+
+	-- MEMORY MAPPED REGISTERS --
+	signal hps_led_control : std_logic_vector(31 downto 0) := x"00000000";
+	signal base_period     : std_logic_vector(31 downto 0) := x"01000000"; -- default 1/2 second base period
+	signal led_reg	       : std_logic_vector(31 downto 0) := x"00000000";
 
 begin
 
