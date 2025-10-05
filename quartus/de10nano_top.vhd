@@ -267,7 +267,11 @@ architecture de10nano_arch of de10nano_top is
 		memory_mem_odt                  : out   std_logic;                                        --       .mem_odt
 		memory_mem_dm                   : out   std_logic_vector(3 downto 0);                     --       .mem_dm
 		memory_oct_rzqin                : in    std_logic                     := '0';             --       .oct_rzqin
-		reset_reset_n                   : in    std_logic                     := '0'              --  reset.reset_n
+		reset_reset_n                   : in    std_logic                     := '0';              --  reset.reset_n
+		led_patterns_switches           : in    std_logic_vector(3 downto 0)  := (others => 'X'); -- switches
+      led_patterns_push_button        : in    std_logic                     := 'X';             -- push_button
+      led_patterns_led                : out   std_logic_vector(7 downto 0)                      -- led
+
 	);
 	end component soc_system;
 	
@@ -287,13 +291,13 @@ architecture de10nano_arch of de10nano_top is
 	);
 	end component led_patterns;
 
-	signal push_button_0 : std_logic;
+--	signal push_button_0 : std_logic;
 	signal push_button_1 : std_logic;
-	
-	-- Temp for lab 4
-	constant hps_led_control : boolean := false;
-	constant base_period_reg : unsigned(7 downto 0) := "00100000"; -- [u8.7] = 0.25 sec
-	constant led_reg 		  : std_logic_vector(7 downto 0) := x"00";
+--	
+--	-- Temp for lab 4
+--	constant hps_led_control : boolean := false;
+--	constant base_period_reg : unsigned(7 downto 0) := "00100000"; -- [u8.7] = 0.25 sec
+--	constant led_reg 		  : std_logic_vector(7 downto 0) := x"00";
 	
 begin
 
@@ -303,7 +307,7 @@ begin
   --led(7 downto 4) <= "0000";
 -------------------------------------
 	
-	push_button_0 <= not push_button_n(0);
+	--push_button_0 <= not push_button_n(0);
 	push_button_1 <= not push_button_n(1);
 	
 	SOC : component soc_system
@@ -388,23 +392,26 @@ begin
       memory_mem_dm      => hps_ddr3_dm,
       memory_oct_rzqin   => hps_ddr3_rzq,
 
-      clk_clk       => fpga_clk1_50,
-      reset_reset_n => push_button_n(0)
+      clk_clk       				 => fpga_clk1_50,
+      reset_reset_n 				 => push_button_n(0),
+		led_patterns_switches 	 => sw,
+		led_patterns_push_button => push_button_1,
+		led_patterns_led 			 => led
     );
 	
-	LED_PAT : component led_patterns
-		generic map (
-			SYSTEM_CLK_FREQUENCY => FPGA_CLK1_FREQ
-		)
-		port map (
-			clk 			    => fpga_clk1_50,
-			rst 				 => push_button_0,
-			push_button 	 => push_button_1,
-			switches 		 => sw,
-			hps_led_control => hps_led_control,
-			base_period 	 => base_period_reg,
-			led_reg 			 => led_reg,
-			led 				 => led
-		);
+--	LED_PAT : component led_patterns
+--		generic map (
+--			SYSTEM_CLK_FREQUENCY => FPGA_CLK1_FREQ
+--		)
+--		port map (
+--			clk 			    => fpga_clk1_50,
+--			rst 				 => push_button_0,
+--			push_button 	 => push_button_1,
+--			switches 		 => sw,
+--			hps_led_control => hps_led_control,
+--			base_period 	 => base_period_reg,
+--			led_reg 			 => led_reg,
+--			led 				 => led
+--		);
   
 end architecture de10nano_arch;

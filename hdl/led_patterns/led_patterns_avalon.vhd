@@ -62,7 +62,7 @@ architecture led_patterns_avalon_arch of led_patterns_avalon is
 
 begin
 
-	hps_led_control_int 	<= unsigned(hps_led_control_mmr) > unsigned(x"00000000"); -- Convert LSB to boolean
+	hps_led_control_int 	<= unsigned(hps_led_control_mmr) > x"00000000"; -- Convert LSB to boolean
 	base_period_int 	<= unsigned(base_period_mmr(7 downto 0)); -- slice off lower byte of register 
 	led_reg_int 		<= led_reg_mmr(7 downto 0);   		 -- slice off lower byte of register
 
