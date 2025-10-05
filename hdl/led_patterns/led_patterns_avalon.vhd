@@ -8,6 +8,7 @@
 
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 entity led_patterns_avalon is
 	port (
@@ -79,6 +80,32 @@ begin
 			led_reg => led_reg_int,
 			led => led
 		);
+
+
+	-- SPECIFIED REGISTER WILL OUTPUT ITS CONTENTS TO AVALON BUS --	
+	avalon_reg_read : process(clk) is
+
+	begin
+
+		if(rising_edge(clk) and avs_read = '1') then 
+			case(avs_address) is
+				when "00"   => avs_readdata <= hps_led_control_mmr;
+				when "01"   => avs_readdata <= base_period_mmr;
+				when "10"   => avs_readdata <= led_reg_mmr;
+				when others => avs_readdata <= x"00000000";
+			end case;
+		end if;
+	
+
+	end process;
+
+
+
+
+
+
+
+
 
 
 
