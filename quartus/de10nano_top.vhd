@@ -1,3 +1,5 @@
+-- altera vhdl_input_version vhdl_2008
+
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2024 Ross K. Snider, Trevor Vannoy.  All rights reserved.
 ----------------------------------------------------------------------------
