@@ -62,7 +62,7 @@ architecture led_patterns_avalon_arch of led_patterns_avalon is
 
 begin
 
-	hps_led_control_int 	<= hps_led_control_mmr(0) ??; 		 -- Convert LSB to boolean
+	hps_led_control_int 	<= unsigned(hps_led_control_mmr) > unsigned(x"00000000"); -- Convert LSB to boolean
 	base_period_int 	<= unsigned(base_period_mmr(7 downto 0); -- slice off lower byte of register 
 	led_reg_int 		<= led_reg_mmr(7 downto 0);   		 -- slice off lower byte of register
 
@@ -100,8 +100,23 @@ begin
 	end process;
 
 
+	-- SPECIFIED REGISTER WILL BE WRITTEN TO WITH CONTENTS OF AVALON BUS --
+	avalon_reg_write : process(clk, rst) is
 
-
+	begin
+		if(rst = '1') then
+			hps_led_control_mmr <= x"00000000";
+			base_period_mmr	    <= x"01000000";
+			led_reg_mmr	    <= x"00000000";
+		elsif(rising_edge(clk) and avs_write = '1') then
+			case(avs_address) is
+				when "00"   => hps_led_control_mmr <= avs_writedata;
+				when "01"   => base_period_mmr 	   <= avs_writedata;
+				when "10"   => led_reg_mmr 	   <= avs_writedata;
+				when others => null;
+			end case;
+		end if;
+	end process;
 
 
 
