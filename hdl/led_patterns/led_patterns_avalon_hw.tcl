@@ -40,20 +40,20 @@ add_fileset QUARTUS_SYNTH QUARTUS_SYNTH "" ""
 set_fileset_property QUARTUS_SYNTH TOP_LEVEL led_patterns_avalon
 set_fileset_property QUARTUS_SYNTH ENABLE_RELATIVE_INCLUDE_PATHS false
 set_fileset_property QUARTUS_SYNTH ENABLE_FILE_OVERWRITE_MODE false
-add_fileset_file clock_gen.vhd VHDL PATH ../hdl/led_patterns/clock_gen.vhd
-add_fileset_file led_output_fsm.vhd VHDL PATH ../hdl/led_patterns/led_output_fsm.vhd
-add_fileset_file led_pattern_0.vhd VHDL PATH ../hdl/led_patterns/led_pattern_0.vhd
-add_fileset_file led_pattern_1.vhd VHDL PATH ../hdl/led_patterns/led_pattern_1.vhd
-add_fileset_file led_pattern_2.vhd VHDL PATH ../hdl/led_patterns/led_pattern_2.vhd
-add_fileset_file led_pattern_3.vhd VHDL PATH ../hdl/led_patterns/led_pattern_3.vhd
-add_fileset_file led_pattern_4.vhd VHDL PATH ../hdl/led_patterns/led_pattern_4.vhd
-add_fileset_file led_patterns.vhd VHDL PATH ../hdl/led_patterns/led_patterns.vhd
-add_fileset_file led_patterns_avalon.vhd VHDL PATH ../hdl/led_patterns/led_patterns_avalon.vhd TOP_LEVEL_FILE
-add_fileset_file async_conditioner.vhd VHDL PATH ../hdl/async-conditioner/async_conditioner.vhd
-add_fileset_file debouncer.vhd VHDL PATH ../hdl/debouncer/debouncer.vhd
-add_fileset_file one_pulse.vhd VHDL PATH ../hdl/one-pulse/one_pulse.vhd
-add_fileset_file synchronizer.vhd VHDL PATH ../hdl/synchronizer/synchronizer.vhd
-add_fileset_file timed_counter.vhd VHDL PATH ../hdl/timed-counter/timed_counter.vhd
+add_fileset_file clock_gen.vhd VHDL PATH clock_gen.vhd
+add_fileset_file led_output_fsm.vhd VHDL PATH led_output_fsm.vhd
+add_fileset_file led_pattern_0.vhd VHDL PATH led_pattern_0.vhd
+add_fileset_file led_pattern_1.vhd VHDL PATH led_pattern_1.vhd
+add_fileset_file led_pattern_2.vhd VHDL PATH led_pattern_2.vhd
+add_fileset_file led_pattern_3.vhd VHDL PATH led_pattern_3.vhd
+add_fileset_file led_pattern_4.vhd VHDL PATH led_pattern_4.vhd
+add_fileset_file led_patterns.vhd VHDL PATH led_patterns.vhd
+add_fileset_file led_patterns_avalon.vhd VHDL PATH led_patterns_avalon.vhd TOP_LEVEL_FILE
+add_fileset_file async_conditioner.vhd VHDL PATH ../async-conditioner/async_conditioner.vhd
+add_fileset_file debouncer.vhd VHDL PATH ../debouncer/debouncer.vhd
+add_fileset_file one_pulse.vhd VHDL PATH ../one-pulse/one_pulse.vhd
+add_fileset_file synchronizer.vhd VHDL PATH ../synchronizer/synchronizer.vhd
+add_fileset_file timed_counter.vhd VHDL PATH ../timed-counter/timed_counter.vhd
 
 
 # 
