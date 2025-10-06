@@ -275,21 +275,21 @@ architecture de10nano_arch of de10nano_top is
 	);
 	end component soc_system;
 	
-	component led_patterns is
-	generic (
-		SYSTEM_CLK_FREQUENCY : natural := 50_000_000
-	);
-	port (
-		clk 		: in std_logic;
-		rst 		: in std_logic;
-		push_button 	: in std_logic;
-		switches 	: in std_logic_vector(3 downto 0);
-		hps_led_control : in boolean;
-		base_period 	: in unsigned(7 downto 0); -- [u8.7]
-		led_reg 	: in std_logic_vector(7 downto 0);
-		led 		: out std_logic_vector(7 downto 0)
-	);
-	end component led_patterns;
+--	component led_patterns is
+--	generic (
+--		SYSTEM_CLK_FREQUENCY : natural := 50_000_000
+--	);
+--	port (
+--		clk 		: in std_logic;
+--		rst 		: in std_logic;
+--		push_button 	: in std_logic;
+--		switches 	: in std_logic_vector(3 downto 0);
+--		hps_led_control : in boolean;
+--		base_period 	: in unsigned(7 downto 0); -- [u8.7]
+--		led_reg 	: in std_logic_vector(7 downto 0);
+--		led 		: out std_logic_vector(7 downto 0)
+--	);
+--	end component led_patterns;
 
 --	signal push_button_0 : std_logic;
 	signal push_button_1 : std_logic;

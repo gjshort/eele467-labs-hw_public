@@ -52,7 +52,7 @@ architecture led_patterns_avalon_arch of led_patterns_avalon is
 
 	-- MEMORY MAPPED REGISTERS --
 	signal hps_led_control_mmr : std_logic_vector(31 downto 0) := x"00000000";
-	signal base_period_mmr     : std_logic_vector(31 downto 0) := x"01000000"; -- default 1/2 second base period
+	signal base_period_mmr     : std_logic_vector(31 downto 0) := x"00000040"; -- default 1/2 second base period
 	signal led_reg_mmr         : std_logic_vector(31 downto 0) := x"00000000";
 
 	-- REGISTER TO FABRIC CONVERSION SIGNALS (may be optimized out, but don't care) --
@@ -83,7 +83,7 @@ begin
 
 
 	-- SPECIFIED REGISTER WILL OUTPUT ITS CONTENTS TO AVALON BUS --	
-	avalon_reg_read : process(clk) is
+	avalon_reg_read : process(clk, avs_read) is
 
 	begin
 
@@ -101,12 +101,12 @@ begin
 
 
 	-- SPECIFIED REGISTER WILL BE WRITTEN TO WITH CONTENTS OF AVALON BUS --
-	avalon_reg_write : process(clk, rst) is
+	avalon_reg_write : process(clk, rst, avs_write) is
 
 	begin
 		if(rst = '1') then
 			hps_led_control_mmr <= x"00000000";
-			base_period_mmr	    <= x"01000000";
+			base_period_mmr	    <= x"00000040";
 			led_reg_mmr	    <= x"00000000";
 		elsif(rising_edge(clk) and avs_write = '1') then
 			case(avs_address) is

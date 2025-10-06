@@ -75,7 +75,7 @@ begin
 	-- Each output will toggle at the proper intervals specified by the counter values they are switched under
 	-- For example, the 1/4 base period switches at the 1/4, 1/2, 3/4, and 1x (base_period/2) intervals
 
-	BASE_COUNTER_PROC : process(all) is
+	BASE_COUNTER_PROC : process(clk, rst) is
 
 	begin
 
