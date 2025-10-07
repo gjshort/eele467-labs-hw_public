@@ -39,6 +39,7 @@ To read from the MMRs, the 'avs_read' signal must be pulled high and 'avs_addres
 ## Platform Designer
  
 > How did you connect these registers to the ARM CPUs in the HPS?
+
 To connect my memory mapped registers to the HPS, I created the appropriate Avalon Bus I/O signals that Platform Designer could recognize. These signals are then routed to the Avalon Bus, but they didn't do anything inside my component at first. I had to write avalon_reg_read and avalon_reg_write processes inside my component to handle the Avalon Bus logic.
 
 > What is the base address of your component in your Platform Designer system?
