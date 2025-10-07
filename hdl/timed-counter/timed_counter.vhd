@@ -1,3 +1,5 @@
+-- altera vhdl_input_version vhdl_2008
+
 --------------------------------------------------
 --
 -- EELE 467: HW6 - Timed counter VHDL component
