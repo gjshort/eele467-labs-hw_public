@@ -56,6 +56,13 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
+	uint32_t page_aligned_addr = ADDRESS & ~(PAGE_SIZE - 1);
+	printf("memory addresses:\n");
+	printf("-------------------------------------------------------------------\n");
+	printf("page aligned address = 0x%x\n", page_aligned_addr);
+
+
+
 	return 0;
 }
 // ------------------- END MAIN --------------------------
