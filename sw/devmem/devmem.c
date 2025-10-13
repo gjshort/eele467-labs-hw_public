@@ -1,11 +1,13 @@
-/*---------------------------------------
+/*-------------------------------------------------------
 *
 * EELE 467: devmem.c for DE10 Nano Linux
 *
 * Griffin Short
 *
-*---------------------------------------*/
+*------------------------------------------------------*/
 
+
+//------------------- INCLUDES --------------------------
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -13,8 +15,10 @@
 #include <sys/mman.h> 	// for mmap
 #include <fcntl.h>	// for file open flags
 #include <unistd.h>	// for getting memory page size
+//----------------- END INCLUDES ------------------------
 
 
+//--------------------- USAGE ---------------------------
 void usage() {
 	fprintf(stderr, "devmem ADDRESS [VALUE]\n");
 	fprintf(stderr, "  devmem can be used to read/write to physical memory via the /dev/mem device.\n");
@@ -23,8 +27,10 @@ void usage() {
 	fprintf(stderr, "    ADDRESS The address to read/write from/to.\n");
 	fprintf(stderr, "    VALUE   The optional value to write to ADDRESS; if not given, a read will be performed.\n");
 }
+//-------------------- END USAGE -------------------------
 
 
+// --------------------- MAIN ----------------------------
 int main(int argc, char **argv) {
 
 	// Size of a page of memory
@@ -36,11 +42,23 @@ int main(int argc, char **argv) {
 		usage();
 		return 1;
 	}
+	
+	bool is_write = (argc == 3) ? true : false; // If 3rd arg is present, we will try to write it to address
 
+	const uint32_t ADDRESS = strtoul(argv[1], NULL, 0); // 2nd arg is address
 
+	// Open /dev/mem, which is image of system memory
+	// Use synchronous write operations (O_SYNC) to ensure
+	// write to hardware before returning from write func.
+	int fd = open("/dev/mem", O_RDWR | O_SYNC);
+	if(fd == -1) {
+		fprintf(stderr, "Failed to open /dev/mem.\n");
+		return 1;
+	}
 
 	return 0;
 }
+// ------------------- END MAIN --------------------------
 
 
 
