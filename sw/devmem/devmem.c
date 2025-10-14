@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
 	// in the page to the page's base virtual address. offset_in_page is in bytes (what we want),
 	// but adding to page_virtual_addr will add multiples of 4 bytes. So divide by 4 bytes.  
 	volatile uint32_t *target_virtual_addr = page_virtual_addr + (offset_in_page / sizeof(uint32_t*));
-	printf("Virtual target address: 0x%p\n", target_virtual_addr);
+	printf("Virtual target address: %p\n", target_virtual_addr);
 	printf("-------------------------------------------------------------------\n");	
 
 
