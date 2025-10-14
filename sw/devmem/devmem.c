@@ -56,12 +56,23 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
+	// PAGE_SIZE - 1 is the max sub-address of a page. Inverting the mask
+	// sets the number of bits used to represent the sub-address of a page
+	// to 0...or the first address in a page. So when AND'ing the passed address
+	// with this mask, we are aligning the address with the beginning of a page
+	// by forcing the last 3 nibbles of the address to be 0.
 	uint32_t page_aligned_addr = ADDRESS & ~(PAGE_SIZE - 1);
 	printf("memory addresses:\n");
 	printf("-------------------------------------------------------------------\n");
 	printf("page aligned address = 0x%x\n", page_aligned_addr);
 
-
+	// Map a page of physical memory into virtual memory
+	uint32_t *page_virtual_addr = (uint32_t*)mmap(NULL, PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, fd, page_aligned_addr);
+	if(page_virtual_addr == MAP_FAILED) {
+		fprintf(stderr, "Failed to map memory.\n");
+		return 1;
+	}
+	printf("page_virtual_addr = %p\n", page_virtual_addr);
 
 	return 0;
 }
