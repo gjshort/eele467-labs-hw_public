@@ -46,7 +46,8 @@ int main(int argc, char **argv) {
 	bool is_write = (argc == 3) ? true : false; // If 3rd arg is present, we will try to write it to address
 
 	const uint32_t ADDRESS = strtoul(argv[1], NULL, 0); // 2nd arg is address
-
+	printf("ADDRESS: 0x%x.\n", ADDRESS);
+	
 	// Open /dev/mem, which is image of system memory
 	// Use synchronous write operations (O_SYNC) to ensure
 	// write to hardware before returning from write func.
