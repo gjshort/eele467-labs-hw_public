@@ -87,6 +87,14 @@ int main(int argc, char **argv) {
 	printf("-------------------------------------------------------------------\n");	
 
 
+	// Perform read/write depending on if argv[2] exists	
+	if(is_write) {
+		const uint32_t VALUE = strtoul(argv[2], NULL, 0);
+		*target_virtual_addr = VALUE;
+	}
+	else {
+		printf("\nValue at 0x%x = 0x%x\n", ADDRESS, *target_virtual_addr);
+	}
 
 	return 0;
 }
