@@ -60,7 +60,7 @@ int main(int argc, char **argv) {
 	// sets the number of bits used to represent the sub-address of a page
 	// to 0...or the first address in a page. So when AND'ing the passed address
 	// with this mask, we are aligning the address with the beginning of a page
-	// by forcing the last 3 nibbles of the address to be 0.
+	// by forcing the page sub-address bits to be 0.
 	uint32_t page_aligned_addr = ADDRESS & ~(PAGE_SIZE - 1);
 	printf("memory addresses:\n");
 	printf("-------------------------------------------------------------------\n");
@@ -73,6 +73,11 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	printf("page_virtual_addr = %p\n", page_virtual_addr);
+
+	// Compute page offset address, or page sub-address of the
+	// target address
+	uint32_t offset_in_page = ADDRESS & (PAGE_SIZE - 1);
+	printf("Offset in page = 0x%x\n", offset_in_page);
 
 	return 0;
 }
