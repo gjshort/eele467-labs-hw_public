@@ -16,7 +16,14 @@
 
 void print_help()
 {
-
+	printf("usage: led-patterns [-h] [-v] [-f FILE_NAME | -p PATTERN]\n\n");
+	printf("options:\n");
+	printf("  -h           show this help message and exit.\n");
+	printf("  -v           show what LED pattern is being displayed and for how long.\n");
+	printf("  -f FILE_NAME uses the LED patterns and times specified ");
+	printf("in FILE_NAME with the format: <pattern> <time> on each line.\n");
+	printf("  -p PATTERN   uses the LED patterns and times specified ");
+	printf("by the argument, PATTERN, to this option with the format <pattern>,<time>.\n");
 }
 
 void print_pf_error()
@@ -31,11 +38,15 @@ void parse_file_args()
 
 char parse_cli_args(int argc, char **argv) 
 {
+	if(argc = 1) {
+		print_help();
+		return '0';
+	}
+	
 	int  opt;
 	bool has_pattern = false;
 	bool has_file    = false;
-	bool has_verbose = false;
-	
+	bool has_verbose = false;	
 
 	while ((opt = getopt(argc, argv, "hvp:f:")) != -1) 
 	{	
