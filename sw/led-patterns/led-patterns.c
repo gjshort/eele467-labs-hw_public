@@ -14,31 +14,59 @@
 #include <fcntl.h>    // file open flags
 #include <unistd.h>   // getting memory page size
 
-char parse_cli_args(int argc, char **argv) {
-
-	int opt;
+char parse_cli_args(int argc, char **argv) 
+{
+	int  opt;
 	bool has_pattern = false;
 	bool has_file    = false;
-	bool has_help	 = false;
 	bool has_verbose = false;
 
-	while((opt = getopt(argc, argv, "hvp:f:")) != -1) {
-		switch(opt) {
+	while ((opt = getopt(argc, argv, "hvp:f:")) != -1) 
+	{	
+		switch (opt) 
+		{
 		case 'h':
-
+			print_help();
+			return '0';
+			break;
 		case 'v':
-
+			has_verbose = true;
+			break;
 		case 'f':
-
-		case 'p':
-
+			if (has_pattern = true)
+			{
+				print_pf_error();
+				return '0';
+			}
+			else 
+			{
+				// Get file arg
+				has_file = true;
+			}
+			break;
+		case 'p':	
+			if (has_file = true) 
+			{
+				print_pf_error();
+				return '0';
+			}
+			else 
+			{
+				// Get pattern arg
+				has_pattern = true;
+			}
+			break;
+		default:
+			// Invalid args
+			break;
 		}
+	
 	}
-
 	return '0';
 }
 
-int main(int argc, char **argv) { 
+int main(int argc, char **argv) 
+{ 
 
 	return 0;
 
