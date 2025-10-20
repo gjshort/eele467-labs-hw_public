@@ -14,12 +14,28 @@
 #include <fcntl.h>    // file open flags
 #include <unistd.h>   // getting memory page size
 
+void print_help()
+{
+
+}
+
+void print_pf_error()
+{
+
+}
+
+void parse_file_args()
+{
+
+}
+
 char parse_cli_args(int argc, char **argv) 
 {
 	int  opt;
 	bool has_pattern = false;
 	bool has_file    = false;
 	bool has_verbose = false;
+	
 
 	while ((opt = getopt(argc, argv, "hvp:f:")) != -1) 
 	{	
@@ -40,7 +56,7 @@ char parse_cli_args(int argc, char **argv)
 			}
 			else 
 			{
-				// Get file arg
+				// Get file name
 				has_file = true;
 			}
 			break;
@@ -62,6 +78,9 @@ char parse_cli_args(int argc, char **argv)
 		}
 	
 	}
+
+	
+
 	return '0';
 }
 
