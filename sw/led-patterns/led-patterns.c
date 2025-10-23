@@ -16,10 +16,13 @@
 #include <signal.h>   // Ctrl-C catch
 
 //------------------------------------------------
-//		   GLOBAL VARS
+//	     GLOBAL VARS & CONSTANTS
 
-// Variables to point to arrays of patterns
-// and their associated display time
+#define PARSE_CLI_ERR -1
+#define PATTERN_OPT    0
+#define FILE_READ_OPT  1
+
+// Pointers to arrays of patterns and their display times
 int *patterns;
 int *times;
 
@@ -87,7 +90,10 @@ void print_pf_error()
 */
 void parse_file_args(int pattern_file_fd)
 {
+
 	sleep(5);
+
+	close(pattern_file_fd);
 }
 
 /**
@@ -98,10 +104,10 @@ void parse_file_args(int pattern_file_fd)
 */
 int parse_cli_args(int argc, char **argv) 
 {
-	if(argc == 1) 
+	if(argc == 1) // No options given
 	{
 		print_help();
-		return -1;
+		return PARSE_CLI_ERR;
 	}
 	
 	int  opt;
@@ -116,7 +122,7 @@ int parse_cli_args(int argc, char **argv)
 		{
 		case 'h':
 			print_help();
-			return -1;
+			return PARSE_CLI_ERR;
 			break;
 		case 'v':
 			verbose_out = true;
@@ -125,7 +131,7 @@ int parse_cli_args(int argc, char **argv)
 			if (has_pattern == true)
 			{
 				print_pf_error();
-				return -1;
+				return PARSE_CLI_ERR;
 			}
 			else 
 			{
@@ -137,7 +143,7 @@ int parse_cli_args(int argc, char **argv)
 			if (has_file == true) 
 			{
 				print_pf_error();
-				return -1;
+				return PARSE_CLI_ERR;
 			}
 			else 
 			{
@@ -152,19 +158,17 @@ int parse_cli_args(int argc, char **argv)
 	
 	}	
 
-	// Open file containing patterns.
+	// After parsing CLI args, tell main how to proceed
 	if (has_file == true)
 	{
-		pattern_file_fd = open(file_path, O_RDONLY); // Caller must close this file!
+		pattern_file_fd = open(file_path, O_RDONLY); // CALLER MUST CLOSE! 
 		if (pattern_file_fd == -1)
 		{
 			fprintf(stderr, "Invalid file path: %s\n", file_path);
-			return -1;
+			return PARSE_CLI_ERR;
 		}
-		else
-		{
-			return 1; 
-		}
+
+		return FILE_READ_OPT;
 	}
 
 	return -1;
@@ -187,15 +191,15 @@ int main(int argc, char **argv)
 	
 	switch (arg_return) 
 	{
-	case -1:					// ERROR
+	case PARSE_CLI_ERR:				// ERROR
 		return -1;
 		break;
-	case 0:						// Patterns given by -p options. 
+	case PATTERN_OPT:				// Patterns given by -p options. 
 		break;
-	case 1:						// File descriptor returned
-		parse_file_args(pattern_file_fd);	
-		close(pattern_file_fd);
+	case FILE_READ_OPT:				
+		parse_file_args(pattern_file_fd);	// Patterns read in text file	
 		break;
+	default:
 	}
 
 	return 0;
