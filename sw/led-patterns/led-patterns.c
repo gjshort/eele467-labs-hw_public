@@ -14,6 +14,11 @@
 #include <fcntl.h>    // file open flags
 #include <unistd.h>   // getting memory page size
 
+// Variables to point to arrays of patterns
+// and their associated display time
+int *patterns;
+int *times;
+
 void print_help()
 {
 	printf("usage: led-patterns [-h] [-v] [-f FILE_NAME | -p PATTERN]\n\n");
@@ -28,7 +33,7 @@ void print_help()
 
 void print_pf_error()
 {
-	fprintf(stderr, "Error: Both '-f' and '-p' options provided. Program only accpets one.");
+	fprintf(stderr, "Error: Both '-f' and '-p' options provided. Program only accpets one.\n");
 }
 
 void parse_file_args()
@@ -38,15 +43,17 @@ void parse_file_args()
 
 char parse_cli_args(int argc, char **argv) 
 {
-	if(argc == 1) {
+	if(argc == 1) 
+	{
 		print_help();
-		return '0';
+		return -1;
 	}
 	
 	int  opt;
 	bool has_pattern = false;
 	bool has_file    = false;
-	bool has_verbose = false;	
+	bool has_verbose = false;
+	char *file_path;	
 
 	while ((opt = getopt(argc, argv, "hvp:f:")) != -1) 
 	{	
@@ -54,7 +61,7 @@ char parse_cli_args(int argc, char **argv)
 		{
 		case 'h':
 			print_help();
-			return '0';
+			return -1;
 			break;
 		case 'v':
 			has_verbose = true;
@@ -63,11 +70,11 @@ char parse_cli_args(int argc, char **argv)
 			if (has_pattern == true)
 			{
 				print_pf_error();
-				return '0';
+				return -1;
 			}
 			else 
 			{
-				// Get file name
+				file_path = optarg; 
 				has_file = true;
 			}
 			break;
@@ -75,11 +82,11 @@ char parse_cli_args(int argc, char **argv)
 			if (has_file == true) 
 			{
 				print_pf_error();
-				return '0';
+				return -1;
 			}
 			else 
 			{
-				// Get pattern arg
+				// Get pattern arg	
 				has_pattern = true;
 			}
 			break;
@@ -90,19 +97,40 @@ char parse_cli_args(int argc, char **argv)
 	
 	}	
 
-	return '0';
+	// Open file containing patterns.
+	if (has_file == true)
+	{
+		int pattern_file_fd = open(file_path, O_RDONLY);
+		if (pattern_file_fd == -1)
+		{
+			fprintf(stderr, "Invalid file path: %s\n", file_path);
+			return -1;
+		}
+		else
+		{
+			return pattern_file_fd; // Caller must close this file!
+		}
+	}
+
+	return -1;
 }
 
 int main(int argc, char **argv) 
 { 
 	
-	char arg = parse_cli_args(argc, argv);
+	int arg_return = parse_cli_args(argc, argv);
 	
-	switch (arg) {
-	case '0':	// ERROR
+	switch (arg_return) 
+	{
+	case -1:	// ERROR
 		return -1;
 		break;
-	default:
+	case -2:	// Patterns given by -p options. 
+		break;
+	default:	// File descriptor returned
+		int file_pattern_fd = arg_return;
+		close(file_pattern_fd);
+		printf("File closed!\n");
 		break;
 	}
 
