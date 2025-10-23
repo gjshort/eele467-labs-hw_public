@@ -13,11 +13,35 @@
 #include <sys/mman.h> // mmap
 #include <fcntl.h>    // file open flags
 #include <unistd.h>   // getting memory page size
+#include <signal.h>   // Ctrl-C catch
+
+//------------------------------------------------
+//		   GLOBAL VARS
 
 // Variables to point to arrays of patterns
 // and their associated display time
 int *patterns;
 int *times;
+
+int file_pattern_fd = -1;
+bool verbose_out = false;
+
+//------------------------------------------------
+
+
+void signal_handler(int sig_num)
+{
+	if(sig_num == SIGINT)
+	{
+		printf("\n");
+		if (file_pattern_fd != -1) // Reading file
+		{	
+			printf("Caught during file read.\n");
+			close(file_pattern_fd);
+		}
+		exit(0);
+	}
+}
 
 void print_help()
 {
@@ -36,9 +60,9 @@ void print_pf_error()
 	fprintf(stderr, "Error: Both '-f' and '-p' options provided. Program only accpets one.\n");
 }
 
-void parse_file_args()
+void parse_file_args(int pattern_file_fd)
 {
-
+	sleep(5);
 }
 
 char parse_cli_args(int argc, char **argv) 
@@ -52,7 +76,7 @@ char parse_cli_args(int argc, char **argv)
 	int  opt;
 	bool has_pattern = false;
 	bool has_file    = false;
-	bool has_verbose = false;
+	bool verbose_out = false;
 	char *file_path;	
 
 	while ((opt = getopt(argc, argv, "hvp:f:")) != -1) 
@@ -64,7 +88,7 @@ char parse_cli_args(int argc, char **argv)
 			return -1;
 			break;
 		case 'v':
-			has_verbose = true;
+			verbose_out = true;
 			break;
 		case 'f':
 			if (has_pattern == true)
@@ -117,7 +141,17 @@ char parse_cli_args(int argc, char **argv)
 
 int main(int argc, char **argv) 
 { 
+	// Wrap program in Ctrl-C catch
+	struct sigaction act;
+	act.sa_handler = &signal_handler;
+	sigemptyset(&act.sa_mask);
+	act.sa_flags = 0;
 	
+	if (sigaction(SIGINT, &act, NULL) == -1)
+	{
+		fprintf(stderr, "Failed to setup sigaction for SIGINT.\n");
+	}	
+
 	int arg_return = parse_cli_args(argc, argv);
 	
 	switch (arg_return) 
@@ -128,9 +162,10 @@ int main(int argc, char **argv)
 	case -2:	// Patterns given by -p options. 
 		break;
 	default:	// File descriptor returned
-		int file_pattern_fd = arg_return;
+		file_pattern_fd = arg_return;
+		parse_file_args(file_pattern_fd);	
 		close(file_pattern_fd);
-		printf("File closed!\n");
+		//printf("File closed!\n");
 		break;
 	}
 
