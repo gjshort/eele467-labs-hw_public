@@ -28,7 +28,7 @@ void print_help()
 
 void print_pf_error()
 {
-
+	fprintf(stderr, "Error: Both '-f' and '-p' options provided. Program only accpets one.");
 }
 
 void parse_file_args()
@@ -38,7 +38,7 @@ void parse_file_args()
 
 char parse_cli_args(int argc, char **argv) 
 {
-	if(argc = 1) {
+	if(argc == 1) {
 		print_help();
 		return '0';
 	}
@@ -60,7 +60,7 @@ char parse_cli_args(int argc, char **argv)
 			has_verbose = true;
 			break;
 		case 'f':
-			if (has_pattern = true)
+			if (has_pattern == true)
 			{
 				print_pf_error();
 				return '0';
@@ -72,7 +72,7 @@ char parse_cli_args(int argc, char **argv)
 			}
 			break;
 		case 'p':	
-			if (has_file = true) 
+			if (has_file == true) 
 			{
 				print_pf_error();
 				return '0';
@@ -88,15 +88,23 @@ char parse_cli_args(int argc, char **argv)
 			break;
 		}
 	
-	}
-
-	
+	}	
 
 	return '0';
 }
 
 int main(int argc, char **argv) 
 { 
+	
+	char arg = parse_cli_args(argc, argv);
+	
+	switch (arg) {
+	case '0':	// ERROR
+		return -1;
+		break;
+	default:
+		break;
+	}
 
 	return 0;
 
