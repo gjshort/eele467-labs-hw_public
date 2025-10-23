@@ -23,26 +23,42 @@
 int *patterns;
 int *times;
 
-int file_pattern_fd = -1;
+int pattern_file_fd = -1;
 bool verbose_out = false;
 
 //------------------------------------------------
 
-
+/**
+* signal_handler() - defines behavior upon signal interrupt from OS
+* @sig_num: code associated with the signal
+*
+* This handler will define the behavior for the SIGINT signal (Ctrl-C).
+* In the case that the program is executing but not reading from files
+* or writing to the FPGA, the handler will just exit the program.
+* If a file is open, then the handler will close it before exiting.
+* If the LEDs are being written to by the patterns defined in the
+* 'patterns' and 'times' arrays, the arrays will be freed and then the
+* program will exit.
+*
+*/
 void signal_handler(int sig_num)
 {
 	if(sig_num == SIGINT)
 	{
 		printf("\n");
-		if (file_pattern_fd != -1) // Reading file
+		if (pattern_file_fd != -1) // File is open
 		{	
 			printf("Caught during file read.\n");
-			close(file_pattern_fd);
+			close(pattern_file_fd);
 		}
 		exit(0);
 	}
 }
 
+/**
+* print_help() - prints the help/usage info for running the program
+*
+*/
 void print_help()
 {
 	printf("usage: led-patterns [-h] [-v] [-f FILE_NAME | -p PATTERN]\n\n");
@@ -55,17 +71,32 @@ void print_help()
 	printf("by the argument, PATTERN, to this option with the format <pattern>,<time>.\n");
 }
 
+/**
+* print_pf_error() - prints the error message when -f AND -p options are given
+*
+*/
 void print_pf_error()
 {
 	fprintf(stderr, "Error: Both '-f' and '-p' options provided. Program only accpets one.\n");
 }
 
+/**
+* parse_file_args() - parses a file and displays the given LED patterns
+* @pattern_file_fd: the file descriptor for the file to read the patterns from.
+*
+*/
 void parse_file_args(int pattern_file_fd)
 {
 	sleep(5);
 }
 
-char parse_cli_args(int argc, char **argv) 
+/**
+* parse_cli_args() - parses the command line arguments when the program was started
+* @argc - the number of CLI arguments
+* @argv - an array of strings containing the CLI arguments
+*
+*/
+int parse_cli_args(int argc, char **argv) 
 {
 	if(argc == 1) 
 	{
@@ -124,7 +155,7 @@ char parse_cli_args(int argc, char **argv)
 	// Open file containing patterns.
 	if (has_file == true)
 	{
-		int pattern_file_fd = open(file_path, O_RDONLY);
+		pattern_file_fd = open(file_path, O_RDONLY); // Caller must close this file!
 		if (pattern_file_fd == -1)
 		{
 			fprintf(stderr, "Invalid file path: %s\n", file_path);
@@ -132,7 +163,7 @@ char parse_cli_args(int argc, char **argv)
 		}
 		else
 		{
-			return pattern_file_fd; // Caller must close this file!
+			return 1; 
 		}
 	}
 
@@ -156,16 +187,14 @@ int main(int argc, char **argv)
 	
 	switch (arg_return) 
 	{
-	case -1:	// ERROR
+	case -1:					// ERROR
 		return -1;
 		break;
-	case -2:	// Patterns given by -p options. 
+	case 0:						// Patterns given by -p options. 
 		break;
-	default:	// File descriptor returned
-		file_pattern_fd = arg_return;
-		parse_file_args(file_pattern_fd);	
-		close(file_pattern_fd);
-		//printf("File closed!\n");
+	case 1:						// File descriptor returned
+		parse_file_args(pattern_file_fd);	
+		close(pattern_file_fd);
 		break;
 	}
 
