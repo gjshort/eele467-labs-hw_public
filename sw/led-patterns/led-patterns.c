@@ -121,8 +121,10 @@ void parse_file_args(FILE *pattern_file_fd)
 	
 		pattern &= 0xFF; // Only 8 LEDs to write to
 	
-		print_verbose(pattern, display_time);
-		//printf("Pattern: 0x%x | Display time: %u\n", pattern, display_time);
+		if (verbose_out == true)
+		{
+			print_verbose(pattern, display_time);
+		}
 		memset(line_buffer, 0, sizeof(line_buffer));
 	}
 
@@ -146,7 +148,6 @@ int parse_cli_args(int argc, char **argv)
 	int  opt;
 	bool has_pattern = false;
 	bool has_file    = false;
-	bool verbose_out = false;
 	char *file_path;	
 
 	while ((opt = getopt(argc, argv, "hvp:f:")) != -1) 
