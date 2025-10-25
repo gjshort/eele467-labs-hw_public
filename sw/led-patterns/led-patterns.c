@@ -125,6 +125,9 @@ void parse_file_args(FILE *pattern_file_fd)
 		{
 			print_verbose(pattern, display_time);
 		}
+				
+		usleep(display_time * 1000); // Hold LED values for ___ msecs
+
 		memset(line_buffer, 0, sizeof(line_buffer));
 	}
 
