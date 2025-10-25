@@ -97,7 +97,13 @@ void parse_file_args(FILE *pattern_file_fd)
 
 	while (fgets(line_buffer, sizeof(line_buffer), pattern_file_fd) != NULL)
 	{
-		sscanf(line_buffer, " %x %d ", &pattern, &display_time);
+		if (sscanf(line_buffer, " %x %d ", &pattern, &display_time) != 2)
+		{
+			fprintf(stderr, "Invalid formatting in pattern file. Must be: <pattern> <time>\n");
+			fclose(pattern_file_fd);
+			exit(1);
+		}
+		
 		printf("Pattern: 0x%x | Display time: %d\n", pattern, display_time);
 		memset(line_buffer, 0, sizeof(line_buffer));
 	}
@@ -113,7 +119,7 @@ void parse_file_args(FILE *pattern_file_fd)
 */
 int parse_cli_args(int argc, char **argv) 
 {
-	if(argc == 1) // No options given
+	if (argc == 1) // No options given
 	{
 		print_help();
 		return PARSE_CLI_ERR;
