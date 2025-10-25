@@ -85,8 +85,23 @@ void print_pf_error()
 }
 
 /**
+*
+*
+*
+*
+*/
+void print_verbose(int pattern, unsigned int display_time)
+{
+	printf("LED pattern = %08b Display time = %5u msec\n", pattern, display_time);
+}
+
+/**
 * parse_file_args() - parses a file and displays the given LED patterns
 * @pattern_file_fd: the FILE object for the file to read the patterns from.
+*
+* Takes an open text file containing LED patterns and their hold times.
+* Will display the pattern for its specified time one line at a time
+* down the file and then the program will terminate. 
 *
 */
 void parse_file_args(FILE *pattern_file_fd)
@@ -106,7 +121,8 @@ void parse_file_args(FILE *pattern_file_fd)
 	
 		pattern &= 0xFF; // Only 8 LEDs to write to
 	
-		printf("Pattern: 0x%x | Display time: %u\n", pattern, display_time);
+		print_verbose(pattern, display_time);
+		//printf("Pattern: 0x%x | Display time: %u\n", pattern, display_time);
 		memset(line_buffer, 0, sizeof(line_buffer));
 	}
 
