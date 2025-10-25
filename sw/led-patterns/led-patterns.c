@@ -26,7 +26,7 @@
 int *patterns;
 int *times;
 
-int pattern_file_fd = -1;
+FILE *pattern_file_fd = NULL;
 bool verbose_out = false;
 
 //------------------------------------------------
@@ -49,10 +49,10 @@ void signal_handler(int sig_num)
 	if(sig_num == SIGINT)
 	{
 		printf("\n");
-		if (pattern_file_fd != -1) // File is open
+		if (pattern_file_fd != NULL) // File is open
 		{	
 			printf("Caught during file read.\n");
-			close(pattern_file_fd);
+			fclose(pattern_file_fd);
 		}
 		exit(0);
 	}
@@ -88,12 +88,12 @@ void print_pf_error()
 * @pattern_file_fd: the file descriptor for the file to read the patterns from.
 *
 */
-void parse_file_args(int pattern_file_fd)
+void parse_file_args(FILE *pattern_file_fd)
 {
 
 	sleep(5);
 
-	close(pattern_file_fd);
+	fclose(pattern_file_fd);
 }
 
 /**
@@ -161,8 +161,8 @@ int parse_cli_args(int argc, char **argv)
 	// After parsing CLI args, tell main how to proceed
 	if (has_file == true)
 	{
-		pattern_file_fd = open(file_path, O_RDONLY); // CALLER MUST CLOSE! 
-		if (pattern_file_fd == -1)
+		pattern_file_fd = fopen(file_path, "r"); // CALLER MUST CLOSE! 
+		if (pattern_file_fd == NULL)
 		{
 			fprintf(stderr, "Invalid file path: %s\n", file_path);
 			return PARSE_CLI_ERR;
