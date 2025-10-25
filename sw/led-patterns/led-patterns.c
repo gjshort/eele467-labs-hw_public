@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <string.h>
 #include <sys/mman.h> // mmap
 #include <fcntl.h>    // file open flags
 #include <unistd.h>   // getting memory page size
@@ -90,8 +91,16 @@ void print_pf_error()
 */
 void parse_file_args(FILE *pattern_file_fd)
 {
+	char line_buffer[32];
+	int pattern;
+	int display_time;	
 
-	sleep(5);
+	while (fgets(line_buffer, sizeof(line_buffer), pattern_file_fd) != NULL)
+	{
+		sscanf(line_buffer, " %x %d ", &pattern, &display_time);
+		printf("Pattern: 0x%x | Display time: %d\n", pattern, display_time);
+		memset(line_buffer, 0, sizeof(line_buffer));
+	}
 
 	fclose(pattern_file_fd);
 }
