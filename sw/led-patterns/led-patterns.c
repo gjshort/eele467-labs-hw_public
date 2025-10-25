@@ -86,25 +86,27 @@ void print_pf_error()
 
 /**
 * parse_file_args() - parses a file and displays the given LED patterns
-* @pattern_file_fd: the file descriptor for the file to read the patterns from.
+* @pattern_file_fd: the FILE object for the file to read the patterns from.
 *
 */
 void parse_file_args(FILE *pattern_file_fd)
 {
 	char line_buffer[32];
 	int pattern;
-	int display_time;	
+	unsigned int display_time;	
 
 	while (fgets(line_buffer, sizeof(line_buffer), pattern_file_fd) != NULL)
 	{
-		if (sscanf(line_buffer, " %x %d ", &pattern, &display_time) != 2)
+		if (sscanf(line_buffer, " %x %u ", &pattern, &display_time) != 2)
 		{
 			fprintf(stderr, "Invalid formatting in pattern file. Must be: <pattern> <time>\n");
 			fclose(pattern_file_fd);
 			exit(1);
 		}
-		
-		printf("Pattern: 0x%x | Display time: %d\n", pattern, display_time);
+	
+		pattern &= 0xFF; // Only 8 LEDs to write to
+	
+		printf("Pattern: 0x%x | Display time: %u\n", pattern, display_time);
 		memset(line_buffer, 0, sizeof(line_buffer));
 	}
 
