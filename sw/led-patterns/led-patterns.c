@@ -85,9 +85,9 @@ void print_pf_error()
 }
 
 /**
-*
-*
-*
+* print_verbose() - prints the pattern and display time as the LEDs are changed
+* @pattern: the pattern being written to the LEDs (only lower byte)
+* @display_time: the length of time in msec the pattern is being held for
 *
 */
 void print_verbose(int pattern, unsigned int display_time)
@@ -138,6 +138,15 @@ void parse_file_args(FILE *pattern_file_fd)
 * parse_cli_args() - parses the command line arguments when the program was started
 * @argc - the number of CLI arguments
 * @argv - an array of strings containing the CLI arguments
+*
+* The program requires -h or -p or -f, with an optional -v.
+* If both -f and -p are given, an error is thrown.
+* If -h is given, only the help message is printed.
+*
+* -f: LED patterns and display times are read from a file 
+* -p: LED patterns and display times are given 1 or more times via CLI args
+* -v: Verbose output of the patterns being sent to the LEDs
+* -h: Program help message
 *
 */
 int parse_cli_args(int argc, char **argv) 
@@ -195,7 +204,7 @@ int parse_cli_args(int argc, char **argv)
 	
 	}	
 
-	// After parsing CLI args, tell main how to proceed
+	// If using file to read patterns, open it and pass FILE ptr to global var
 	if (has_file == true)
 	{
 		pattern_file_fd = fopen(file_path, "r"); // CALLER MUST CLOSE! 
@@ -210,6 +219,8 @@ int parse_cli_args(int argc, char **argv)
 
 	return -1;
 }
+
+
 
 int main(int argc, char **argv) 
 { 
