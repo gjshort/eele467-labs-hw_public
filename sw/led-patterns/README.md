@@ -1,5 +1,7 @@
 # C LED Patterns README
 
+The led-patterns.c program will write values to the DE10-Nano's LEDs given patterns from the command line or a text file. 8-bit values can be written and will be held on the LEDs for the time specified by the pattern input.
+
 ## Usage
 
 ### Program Usage Text
