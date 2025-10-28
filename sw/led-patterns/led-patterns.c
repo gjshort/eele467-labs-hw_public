@@ -27,14 +27,16 @@
 #define LED_REG_NUM          2
 #define LED_PAT_BASE_ADDR    0xFF200000
 
-// Pointers to arrays of patterns and their display times
-int *patterns;
-int *times;
-
-int devmem_fd = 0; // File descriptor for /dev/mem
-FILE *pattern_file_fd = NULL; // File pointer for a text file containing patterns
 bool verbose_out = false;
 
+// For holding the args from -p options
+int *patterns;
+unsigned int *times;
+int num_of_patterns = 0;
+
+// For performing file and hardware I/O
+int devmem_fd = 0; 
+FILE *pattern_file_fd = NULL; 
 volatile uint32_t *hps_led_ctrl_reg_addr = NULL;
 volatile uint32_t *led_reg_addr = NULL;
 
@@ -239,6 +241,8 @@ int parse_cli_args(int argc, char **argv)
 	bool has_pattern = false;
 	bool has_file    = false;
 	char *file_path;	
+	int patt_temp = 0;
+	unsigned int disp_temp = 0;
 
 	while ((opt = getopt(argc, argv, "hvp:f:")) != -1) 
 	{	
@@ -270,8 +274,34 @@ int parse_cli_args(int argc, char **argv)
 				return PARSE_CLI_ERR;
 			}
 			else 
-			{
-				// Get pattern arg	
+			{	
+				if (sscanf(optarg, " %x,%d ", &patt_temp, &disp_temp) != 2)
+				{
+					//print_pattern_opt_error();
+					return PARSE_CLI_ERR;
+				}
+			
+				// Expand array for new pattern	
+				num_of_patterns++;
+				int *temp_pat_ptr = (int*)realloc(patterns, sizeof(int)*num_of_patterns);
+				if (temp_pat_ptr == NULL)
+				{
+					fprintf(stderr, "Could not reallocate memory.\n");
+					return PARSE_CLI_ERR;
+				}
+				patterns = temp_pat_ptr;
+				patterns[num_of_patterns - 1] = patt_temp;		
+	
+				// ... display time
+				unsigned int *temp_disp_ptr = (unsigned int*)realloc(times, sizeof(unsigned int)*num_of_patterns);
+				if (temp_disp_ptr == NULL)
+				{
+					fprintf(stderr, "Could not reallocate memory.\n");
+					return PARSE_CLI_ERR;
+				}
+				times = temp_disp_ptr;
+				times[num_of_patterns - 1] = disp_temp;
+					
 				has_pattern = true;
 			}
 			break;
@@ -293,6 +323,11 @@ int parse_cli_args(int argc, char **argv)
 		}
 
 		return FILE_READ_OPT;
+	}
+
+	else if (has_pattern == true)
+	{
+		return PATTERN_OPT;
 	}
 
 	return -1;
@@ -318,9 +353,15 @@ int main(int argc, char **argv)
 	switch (arg_return) 
 	{
 	case PARSE_CLI_ERR:				// ERROR
-		return -1;
+		// Check for pattern and display_time allocation
+		return 1;
 		break;
 	case PATTERN_OPT:				// Patterns given by -p options. 
+		for(int i = 0; i < num_of_patterns; i++) {
+			print_verbose(patterns[i], times[i]);
+		}
+		free(patterns);
+		free(times);
 		break;
 	case FILE_READ_OPT:				
 		parse_file_args(pattern_file_fd);	// Patterns read in text file	
