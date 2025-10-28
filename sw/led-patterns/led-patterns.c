@@ -232,6 +232,53 @@ void parse_file_args(FILE *pattern_file_fd)
 }
 
 /**
+*
+*
+*/
+void loop_patterns()
+{	
+	// Open devmem for physical LED I/O
+	devmem_fd = open("/dev/mem", O_RDWR | O_SYNC);
+	if (devmem_fd == -1)
+	{
+		fprintf(stderr, "Failed to open /dev/mem.\n");	
+		fclose(pattern_file_fd);	
+		exit(1);
+	}
+
+	// Get FPGA register virtual addresses	
+	volatile uint32_t *led_patterns_comp_addr = get_virtual_addr(LED_PAT_BASE_ADDR);
+	if (led_patterns_comp_addr == NULL)
+	{	
+		fclose(pattern_file_fd);	
+		close(devmem_fd);
+		exit(1);
+	}
+	hps_led_ctrl_reg_addr  = led_patterns_comp_addr + HPS_LED_CTRL_REG_NUM;
+	led_reg_addr           = led_patterns_comp_addr + LED_REG_NUM;
+	
+	*hps_led_ctrl_reg_addr = 1; // This program now controlling the LEDs
+
+	int loop = 0;
+	while (true)
+	{	
+		if (loop >= num_of_patterns)
+		{
+			loop = 0;
+		}
+		
+		if (verbose_out == true)
+		{
+			print_verbose(patterns[loop], times[loop]);
+		}
+					
+		*led_reg_addr = patterns[loop];	
+		usleep(times[loop] * 1000); // Hold LED values for ___ msecs
+		loop++;
+	}
+}
+
+/**
 * parse_cli_args() - parses the command line arguments when the program was started
 * @argc - the number of CLI arguments
 * @argv - an array of strings containing the CLI arguments
@@ -307,7 +354,7 @@ int parse_cli_args(int argc, char **argv)
 					return PARSE_CLI_ERR;
 				}
 				patterns = temp_pat_ptr;
-				patterns[num_of_patterns - 1] = patt_temp;		
+				patterns[num_of_patterns - 1] = (patt_temp & 0xFF);		
 	
 				// ... display time
 				unsigned int *temp_disp_ptr = (unsigned int*)realloc(times, sizeof(unsigned int)*num_of_patterns);
@@ -381,11 +428,7 @@ int main(int argc, char **argv)
 		return 1;
 		break;
 	case PATTERN_OPT:				// Patterns given by -p options. 
-		for(int i = 0; i < num_of_patterns; i++) {
-			print_verbose(patterns[i], times[i]);
-		}
-		free(patterns);
-		free(times);
+		loop_patterns();
 		break;
 	case FILE_READ_OPT:				
 		parse_file_args(pattern_file_fd);	// Patterns read in text file	
