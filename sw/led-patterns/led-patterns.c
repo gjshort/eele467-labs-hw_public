@@ -232,7 +232,12 @@ void parse_file_args(FILE *pattern_file_fd)
 }
 
 /**
+* loop_patterns() - displays the patterns from -p args until stopped
 *
+* The patterns and display times passed in to the program from
+* the -p options are stored in the 'patterns' and 'times' arrays.
+* This function loops through the array and displays each pattern
+* for its specified time on repeat until Ctrl-C is pressed.
 *
 */
 void loop_patterns()
@@ -259,6 +264,7 @@ void loop_patterns()
 	
 	*hps_led_ctrl_reg_addr = 1; // This program now controlling the LEDs
 
+	// Loop through patterns until Ctrl-C
 	int loop = 0;
 	while (true)
 	{	
