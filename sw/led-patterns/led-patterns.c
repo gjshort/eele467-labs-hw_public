@@ -22,13 +22,21 @@
 #define PARSE_CLI_ERR -1
 #define PATTERN_OPT    0
 #define FILE_READ_OPT  1
+#define HPS_LED_CTRL_REG_NUM 0
+#define BASE_PERIOD_REG_NUM  1
+#define LED_REG_NUM          2
+#define LED_PAT_BASE_ADDR    0xFF200000
 
 // Pointers to arrays of patterns and their display times
 int *patterns;
 int *times;
 
+int devmem_fd = 0;
 FILE *pattern_file_fd = NULL;
 bool verbose_out = false;
+
+volatile uint32_t *hps_led_ctrl_reg_addr = NULL;
+volatile uint32_t *led_reg_addr = NULL;
 
 //------------------------------------------------
 
@@ -50,10 +58,16 @@ void signal_handler(int sig_num)
 	if(sig_num == SIGINT)
 	{
 		printf("\n");
-		if (pattern_file_fd != NULL) // File is open
+		if (pattern_file_fd != NULL) // Pattern file is open
 		{	
 			printf("Caught during file read.\n");
 			fclose(pattern_file_fd);
+		}
+		if (devmem_fd != 0) // /dev/mem is open
+		{
+			*hps_led_ctrl_reg_addr = 0;			
+			printf("Closing /dev/mem.\n");
+			close(devmem_fd);
 		}
 		exit(0);
 	}
@@ -96,6 +110,32 @@ void print_verbose(int pattern, unsigned int display_time)
 }
 
 /**
+* get_virtual_addr() - gets the virtual address of a physical memory address within a page
+* @devmem_fd: file descriptor for the previously opened /dev/mem file
+* @base_addr: the physical base address on the SOC needed to be accessed
+*
+*/
+volatile uint32_t *get_virtual_addr(uint32_t base_addr)
+{
+	const size_t PAGE_SIZE = sysconf(_SC_PAGE_SIZE);
+
+	// Map physical page to virtual for direct I/O
+	uint32_t page_aligned_addr = base_addr & ~(PAGE_SIZE - 1);
+	uint32_t *page_virtual_addr = (uint32_t*)mmap(NULL, PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, devmem_fd, page_aligned_addr);
+	if (page_virtual_addr == MAP_FAILED)
+	{
+		fprintf(stderr, "Failed to map memory\n");
+		return NULL;
+	}
+
+	uint32_t offset_in_page = base_addr & (PAGE_SIZE - 1);
+
+	volatile uint32_t *target_virtual_addr = page_virtual_addr + (offset_in_page / sizeof(uint32_t*));
+
+	return target_virtual_addr;
+}
+
+/**
 * parse_file_args() - parses a file and displays the given LED patterns
 * @pattern_file_fd: the FILE object for the file to read the patterns from.
 *
@@ -105,17 +145,42 @@ void print_verbose(int pattern, unsigned int display_time)
 *
 */
 void parse_file_args(FILE *pattern_file_fd)
-{
+{	
+	// Open devmem for physical LED I/O
+	devmem_fd = open("/dev/mem", O_RDWR | O_SYNC);
+	if (devmem_fd == -1)
+	{
+		fprintf(stderr, "Failed to open /dev/mem.\n");	
+		fclose(pattern_file_fd);	
+		exit(1);
+	}
+
+	// Get FPGA register virtual addresses	
+	volatile uint32_t *led_patterns_comp_addr = get_virtual_addr(LED_PAT_BASE_ADDR);
+	if (led_patterns_comp_addr == NULL)
+	{	
+		fclose(pattern_file_fd);	
+		close(devmem_fd);
+		exit(1);
+	}
+	hps_led_ctrl_reg_addr  = led_patterns_comp_addr + HPS_LED_CTRL_REG_NUM;
+	led_reg_addr           = led_patterns_comp_addr + LED_REG_NUM;
+	
+	*hps_led_ctrl_reg_addr = 1; // This program now controlling the LEDs
+
 	char line_buffer[32];
 	int pattern;
 	unsigned int display_time;	
 
+	// Read file line-by-line
 	while (fgets(line_buffer, sizeof(line_buffer), pattern_file_fd) != NULL)
 	{
 		if (sscanf(line_buffer, " %x %u ", &pattern, &display_time) != 2)
 		{
 			fprintf(stderr, "Invalid formatting in pattern file. Must be: <pattern> <time>\n");
-			fclose(pattern_file_fd);
+			*hps_led_ctrl_reg_addr = 0;
+			fclose(pattern_file_fd);	
+			close(devmem_fd);
 			exit(1);
 		}
 	
@@ -125,13 +190,16 @@ void parse_file_args(FILE *pattern_file_fd)
 		{
 			print_verbose(pattern, display_time);
 		}
-				
+					
+		*led_reg_addr = pattern;	
 		usleep(display_time * 1000); // Hold LED values for ___ msecs
 
 		memset(line_buffer, 0, sizeof(line_buffer));
 	}
 
+	*hps_led_ctrl_reg_addr = 0;
 	fclose(pattern_file_fd);
+	close(devmem_fd);
 }
 
 /**
