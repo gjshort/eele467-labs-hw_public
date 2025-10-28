@@ -31,8 +31,8 @@
 int *patterns;
 int *times;
 
-int devmem_fd = 0;
-FILE *pattern_file_fd = NULL;
+int devmem_fd = 0; // File descriptor for /dev/mem
+FILE *pattern_file_fd = NULL; // File pointer for a text file containing patterns
 bool verbose_out = false;
 
 volatile uint32_t *hps_led_ctrl_reg_addr = NULL;
@@ -44,7 +44,7 @@ volatile uint32_t *led_reg_addr = NULL;
 * signal_handler() - defines behavior upon signal interrupt from OS
 * @sig_num: code associated with the signal
 *
-* This handler will define the behavior for the SIGINT signal (Ctrl-C).
+* This handler defines the behavior for the SIGINT signal (Ctrl-C).
 * In the case that the program is executing but not reading from files
 * or writing to the FPGA, the handler will just exit the program.
 * If a file is open, then the handler will close it before exiting.
@@ -83,10 +83,10 @@ void print_help()
 	printf("options:\n");
 	printf("  -h           show this help message and exit.\n");
 	printf("  -v           show what LED pattern is being displayed and for how long.\n");
-	printf("  -f FILE_NAME uses the LED patterns and times specified ");
-	printf("in FILE_NAME with the format: <pattern> <time> on each line.\n");
-	printf("  -p PATTERN   uses the LED patterns and times specified ");
-	printf("by the argument, PATTERN, to this option with the format <pattern>,<time>.\n");
+	printf("  -f FILE_NAME uses the LED patterns and times specified in FILE_NAME\n");
+	printf("               with the format: <pattern> <time> on each line.\n");
+	printf("  -p PATTERN   uses the LED patterns and times specified by the\n");
+	printf("	       argument, PATTERN, to this option with the format <pattern>,<time>.\n");
 }
 
 /**
@@ -113,6 +113,12 @@ void print_verbose(int pattern, unsigned int display_time)
 * get_virtual_addr() - gets the virtual address of a physical memory address within a page
 * @devmem_fd: file descriptor for the previously opened /dev/mem file
 * @base_addr: the physical base address on the SOC needed to be accessed
+*
+* This function maps a page of memory aligned to the system's page size
+* and then calculates the offset into the page that the given 'base_addr'
+* is at.
+*
+* Return: the virtual address of the given physical address in a mapped page
 *
 */
 volatile uint32_t *get_virtual_addr(uint32_t base_addr)
@@ -141,7 +147,11 @@ volatile uint32_t *get_virtual_addr(uint32_t base_addr)
 *
 * Takes an open text file containing LED patterns and their hold times.
 * Will display the pattern for its specified time one line at a time
-* down the file and then the program will terminate. 
+* down the file and then the program will terminate.
+*
+* First, the virtual address of the LED Patterns FPGA component is fetched.
+* Then, by adding the correct address offsets, the memory mapped registers
+* in the FPGA can be written to in order to change the pattern on the LEDs. 
 *
 */
 void parse_file_args(FILE *pattern_file_fd)
