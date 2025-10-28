@@ -71,6 +71,14 @@ void signal_handler(int sig_num)
 			printf("Closing /dev/mem.\n");
 			close(devmem_fd);
 		}
+		if (patterns != NULL)
+		{
+			free(patterns);
+		}
+		if (times != NULL)
+		{
+			free(times);
+		}
 		exit(0);
 	}
 }
@@ -98,6 +106,15 @@ void print_help()
 void print_pf_error()
 {
 	fprintf(stderr, "Error: Both '-f' and '-p' options provided. Program only accpets one.\n");
+}
+
+/**
+* print_pattern_opt_error() - prints the error message when argument for -p is incorrect
+*
+*/
+void print_pattern_opt_error()
+{
+	fprintf(stderr, "Invalid argument for -p option. Must be <pattern>,<time>.\n");
 }
 
 /**
@@ -277,7 +294,7 @@ int parse_cli_args(int argc, char **argv)
 			{	
 				if (sscanf(optarg, " %x,%d ", &patt_temp, &disp_temp) != 2)
 				{
-					//print_pattern_opt_error();
+					print_pattern_opt_error();
 					return PARSE_CLI_ERR;
 				}
 			
@@ -352,8 +369,15 @@ int main(int argc, char **argv)
 	
 	switch (arg_return) 
 	{
-	case PARSE_CLI_ERR:				// ERROR
-		// Check for pattern and display_time allocation
+	case PARSE_CLI_ERR:				// ERROR	
+		if (patterns != NULL)
+		{
+			free(patterns);
+		}
+		if (times != NULL)
+		{
+			free(times);
+		}
 		return 1;
 		break;
 	case PATTERN_OPT:				// Patterns given by -p options. 
