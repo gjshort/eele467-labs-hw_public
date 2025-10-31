@@ -5,16 +5,24 @@
 *
 *-------------------------------------------*/
 
+#include <linux/module.h>
+#include <linux/init.h>
+#include <linux/kernel.h>
+
 static int __init hello(void)
 {
-
+	printk(KERN_INFO "Hello World\n");
 }
 
 static int __exit goodbye()
 {
-
+	printk(KERN_INFO "Goodbye, curel world\n");
 }
 
+// Register init and exit functions with kernel
+module_init(hello);
+module_exit(goodbye);
 
+// Metadata
 MODULE_AUTHOR("Griffin Short");
 MODULE_LICENSE("GPL");
