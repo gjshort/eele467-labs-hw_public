@@ -12,9 +12,10 @@
 static int __init hello(void)
 {
 	printk(KERN_INFO "Hello World\n");
+	return 0;
 }
 
-static int __exit goodbye()
+static void __exit goodbye(void)
 {
 	printk(KERN_INFO "Goodbye, curel world\n");
 }
