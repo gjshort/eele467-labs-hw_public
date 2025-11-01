@@ -6,10 +6,10 @@ else
 # normal makefile
 
 # path to kernel directory
-KDIR ?= /home/griff/linux-kernel/WSL2-Linux-Kernel
+KDIR ?= /home/griff/linux-kernel/linux-socfpga
 
 default:
-	$(MAKE) -C $(KDIR) M=$(PWD)
+	$(MAKE) -C $(KDIR) ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- M=$(PWD)
 
 clean:
 	$(MAKE) -C $(KDIR) M=$(PWD) clean
