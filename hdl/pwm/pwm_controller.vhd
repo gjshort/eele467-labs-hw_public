@@ -43,24 +43,37 @@ architecture pwm_controller_arch of pwm_controller is
 begin
 	
 	PERIOD_CLK_COUNT <= resize(period * MIN_CLKS_PER_PERIOD, 24); 
-	duty_cnt_temp <= resize(period * MIN_CLKS_PER_PERIOD, 24) * duty_cycle;
-	DUTY_CLK_COUNT <= duty_cnt_temp(44 downto 20);
 	
-	PWM_COUNTER : process(clk, rst, PERIOD_CLK_COUNT) is
+	-- duty_cnt_temp has type [u45.20]. Only take integer bits since we just want
+	-- to count clock cycles
+	duty_cnt_temp    <= resize(period * MIN_CLKS_PER_PERIOD, 24) * duty_cycle;
+	DUTY_CLK_COUNT   <= duty_cnt_temp(44 downto 20);
+	
+	PWM_COUNTER : process(all) is
 
 	begin
 
---		if (rst = '1') then
---			period_counter <= X"000000";
---			output <= '0';
---		elsif (rising_edge(clk)) then
---			if (period_counter = PERIOD_CLK_COUNT) then -- Turn output on at every period
---				period_counter <= X"000000";
---				output <= '1';
---			else (
-		
+		if (rst = '1') then
+			period_counter <= X"000000";
+			output <= '0';
+		elsif (rising_edge(clk)) then
+			-- End of period
+			if (period_counter = PERIOD_CLK_COUNT) then 
+				period_counter <= X"000000";
+				output <= '1';
+			
+			-- End of duty cycle
+			elsif (period_counter = DUTY_CLK_COUNT) and (PERIOD_CLK_COUNT /= DUTY_CLK_COUNT) then
+				output <= '0';
+				period_counter <= period_counter + 1;
 
---		end if;
+			-- Just increment counter
+			else
+				output <= output;
+				period_counter <= period_counter + 1;
+			end if;
+
+		end if;
 
 
 
