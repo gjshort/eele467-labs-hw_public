@@ -78,6 +78,9 @@ begin
 	
 		duty_cycle_tb <= "000000000000000000000"; -- 0 % duty cycle
 		wait for 10 us;
+
+		duty_cycle_tb <= "100000100010000000001"; -- > 100 % duty cycle
+		wait for 10 us;
 	
 		std.env.finish;
 
