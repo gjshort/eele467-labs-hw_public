@@ -34,6 +34,28 @@ architecture testbench of pwm_controller_tb is
 		);
 	end component pwm_controller;
 
+	
+	signal clk_tb : std_logic := '0';
+	signal rst_tb : std_logic := '1';
+
+	signal period_tb     : unsigned(17 downto 0) := "000000000000000010"; -- ~488 us period
+	signal duty_cycle_tb : unsigned(20 downto 0) := "001000000000000000000"; -- 25 % duty cycle
+
+	signal output_tb : std_logic := '0';	
+
 begin
+
+	rst_tb <= '0' after 50 ns;
+	clk_tb <= not clk_tb after 10 ns;
+
+	DUT : component pwm_controller
+		port map (
+			clk        => clk_tb,
+			rst        => rst_tb,
+			period     => period_tb,
+			duty_cycle => duty_cycle_tb,
+			output     => output_tb
+		);
+
 
 end architecture testbench;
