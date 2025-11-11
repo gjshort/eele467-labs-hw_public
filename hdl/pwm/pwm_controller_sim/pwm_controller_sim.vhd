@@ -82,6 +82,15 @@ begin
 		duty_cycle_tb <= "100000100010000000001"; -- > 100 % duty cycle
 		wait for 10 us;
 	
+		duty_cycle_tb <= "001100000000000000000"; -- 37.5 % duty cycle
+		wait for 20 us;
+
+		period_tb     <= "000000000000000110";    -- ~1465 ns period
+		wait for 20 us;
+
+		period_tb     <= "000000000000000001";    -- ~244 ns period
+		wait for 10 us;
+	
 		std.env.finish;
 
 
