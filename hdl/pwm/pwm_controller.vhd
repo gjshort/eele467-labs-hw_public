@@ -35,8 +35,10 @@ architecture pwm_controller_arch of pwm_controller is
 	-- [u18.12] is 0 to 262,143, which yields a final clock period
 	-- count range of 0 to 3,145,716.
 	constant MIN_CLKS_PER_PERIOD : unsigned(3 downto 0) := "1100";
-	constant PERIOD_CLK_COUNT : unsigned(23 downto 0) := period * MIN_CLKS_PER_PERIOD; 
+	signal PERIOD_CLK_COUNT : unsigned(23 downto 0); 
 
 begin
+	
+	PERIOD_CLK_COUNT <= resize(period * MIN_CLKS_PER_PERIOD, 24); 
 
 end architecture pwm_controller_arch;
