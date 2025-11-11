@@ -60,8 +60,12 @@ begin
 			-- End of period
 			if (period_counter = PERIOD_CLK_COUNT) then 
 				period_counter <= X"000000";
-				output <= '1';
-			
+				if(DUTY_CLK_COUNT = X"0000000") then
+					output <= '0';
+				else 
+					output <= '1';
+				end if;
+	
 			-- End of duty cycle
 			elsif (period_counter = DUTY_CLK_COUNT) and (PERIOD_CLK_COUNT /= DUTY_CLK_COUNT) then
 				output <= '0';

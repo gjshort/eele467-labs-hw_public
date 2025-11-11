@@ -38,7 +38,7 @@ architecture testbench of pwm_controller_tb is
 	signal clk_tb : std_logic := '0';
 	signal rst_tb : std_logic := '1';
 
-	signal period_tb     : unsigned(17 downto 0) := "000000000000000010"; -- ~488 ns period
+	signal period_tb     : unsigned(17 downto 0) := "000000000000000010"; -- ~488 ns period (rounded to 500)
 	signal duty_cycle_tb : unsigned(20 downto 0) := "010000000000000000000"; -- 50 % duty cycle
 
 	signal output_tb : std_logic := '0';	
@@ -73,6 +73,12 @@ begin
 		duty_cycle_tb <= "100000000000000000000"; -- 100 % duty cycle
 		wait for 10 us;		
 
+		duty_cycle_tb <= "000000000000000000001"; -- Sub-clock duty cycle
+		wait for 10 us;
+	
+		duty_cycle_tb <= "000000000000000000000"; -- 0 % duty cycle
+		wait for 10 us;
+	
 		std.env.finish;
 
 
