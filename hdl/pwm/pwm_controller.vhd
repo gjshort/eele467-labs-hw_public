@@ -31,7 +31,6 @@ end entity pwm_controller;
 architecture pwm_controller_arch of pwm_controller is
 	
 	signal PERIOD_CLK_COUNT : unsigned(23 downto 0); 
-	signal clk_period_int   : unsigned(24 downto 0);
 	signal period_clk_temp  : unsigned(35 downto 0);
 	signal period_counter : unsigned(23 downto 0) := X"000000";
 	signal DUTY_CLK_COUNT : unsigned(24 downto 0);
@@ -83,15 +82,6 @@ begin
 			end if;
 
 		end if;
-
-
-
-
-
-
-
-
-
 
 
 	end process;
