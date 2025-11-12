@@ -29,26 +29,29 @@ entity pwm_controller is
 end entity pwm_controller;
 
 architecture pwm_controller_arch of pwm_controller is
-
-	-- A [u18.12] ms period is equivalent to an integer multiple of
-	-- about 244 ns. Given a clock period of 20 ns, round to 240 ns.
-	-- Therefore the period of the PWM is an integer multiple of 
-	-- 12 system clock periods. The range of these integers for
-	-- [u18.12] is 0 to 262,143, which yields a final clock period
-	-- count range of 0 to 3,145,716.
-	constant MIN_CLKS_PER_PERIOD : unsigned(3 downto 0) := "1100";
+	
 	signal PERIOD_CLK_COUNT : unsigned(23 downto 0); 
+	signal clk_period_int   : unsigned(24 downto 0);
+	signal period_clk_temp  : unsigned(35 downto 0);
 	signal period_counter : unsigned(23 downto 0) := X"000000";
 	signal DUTY_CLK_COUNT : unsigned(24 downto 0);
 	signal duty_cnt_temp : unsigned(44 downto 0);
 
 begin
 	
-	PERIOD_CLK_COUNT <= resize(period * MIN_CLKS_PER_PERIOD, 24); 
+	-- Our period input is in ms and CLK_PERIOD is in ns, so 
+	-- we need the number of clock cycles in 1 ms times the
+	-- given period. Since the period is also fixed point,
+	-- we need to "shift the binary point back into place"
+	-- by just discarding the fractional bits (lower 12) 
+	-- after the resulting arithmetic operation.
+	period_clk_temp  <= (1 ms / CLK_PERIOD) * period;
+	PERIOD_CLK_COUNT <= period_clk_temp(35 downto 12);
 	
-	-- duty_cnt_temp has type [u45.20]. Only take integer bits since we just want
-	-- to count clock cycles
-	duty_cnt_temp    <= resize(period * MIN_CLKS_PER_PERIOD, 24) * duty_cycle;
+	-- Get duty cycle by multiplying period clocks by 
+	-- a normalized percentage (0:1). Again, discard
+	-- the fractional bits present after the multiplication.
+	duty_cnt_temp    <= PERIOD_CLK_COUNT * duty_cycle;
 	DUTY_CLK_COUNT   <= duty_cnt_temp(44 downto 20);
 	
 	PWM_COUNTER : process(all) is
