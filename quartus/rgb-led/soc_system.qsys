@@ -38,6 +38,14 @@
          type = "int";
       }
    }
+   element rgb_led_controller_avalon_0.avalon_slave_0
+   {
+      datum baseAddress
+      {
+         value = "324480";
+         type = "String";
+      }
+   }
    element soc_system
    {
       datum _originalDeviceFamily
@@ -876,7 +884,7 @@
    start="hps.h2f_lw_axi_master"
    end="rgb_led_controller_avalon_0.avalon_slave_0">
   <parameter name="arbitrationPriority" value="1" />
-  <parameter name="baseAddress" value="0x0000" />
+  <parameter name="baseAddress" value="0x0004f380" />
   <parameter name="defaultConnection" value="false" />
  </connection>
  <connection
