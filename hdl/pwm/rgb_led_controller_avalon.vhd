@@ -23,18 +23,29 @@ entity rgb_led_controller_avalon is
 		avs_writedata 	: in  std_logic_vector(31 downto 0);
 
 		-- external I/O; export to top level
-		--push_button	: in  std_logic;
-		--switches 	: in  std_logic_vector(3 downto 0);
-		--led 		: out std_logic_vector(7 downto 0)
+		red_channel   : out std_logic;
+		green_channel : out std_logic;
+		blue_channel  : out std_logic
 	);
 end entity rgb_led_controller_avalon;
 
 architecture rgb_led_controller_avalon_arch of rgb_led_controller_avalon is
-
-
 	
-	-- PWM CONTROLLERS
-
+	component pwm_controller is
+		generic (
+			CLK_PERIOD : time := 20 ns
+		);
+		port (
+			clk        : in  std_logic;
+			rst        : in  std_logic;
+			-- PWM period in milliseconds
+			period     : in  unsigned(17 downto 0); -- [u18.12]
+			-- Duty cycle between [0 1]. Out of range 
+			-- values are hard-limited
+			duty_cycle : in  unsigned(20 downto 0); -- [u21.20]
+			output 	   : out std_logic
+		);
+	end component pwm_controller;
 
 
 	--constant FPGA_CLK1_FREQUENCY : natural := 50_000_000;
@@ -55,6 +66,35 @@ begin
 	--hps_led_control_int 	<= unsigned(hps_led_control_mmr) > x"00000000"; -- Convert LSB to boolean
 	--base_period_int 	<= unsigned(base_period_mmr(7 downto 0)); -- slice off lower byte of register 
 	--led_reg_int 		<= led_reg_mmr(7 downto 0);   		 -- slice off lower byte of register
+
+
+	-- PWM CONTROLLERS --
+	RED_PWM : component pwm_controller
+		port map (
+			clk => clk,
+			rst => rst,
+			period => period_int,
+			duty_cycle => red_duty_cycle_int,
+			output => red_channel
+		);	
+	
+	GREEN_PWM : component pwm_controller
+		port map (
+			clk => clk,
+			rst => rst,
+			period => period_int,
+			duty_cycle => green_duty_cycle_int,
+			output => green_channel
+		);	
+	
+	BLUE_PWM : component pwm_controller
+		port map (
+			clk => clk,
+			rst => rst,
+			period => period_int,
+			duty_cycle => blue_duty_cycle_int,
+			output => blue_channel
+		);	
 
 
 	-- SPECIFIED REGISTER WILL OUTPUT ITS CONTENTS TO AVALON BUS --	
