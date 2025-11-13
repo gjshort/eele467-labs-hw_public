@@ -48,52 +48,51 @@ architecture rgb_led_controller_avalon_arch of rgb_led_controller_avalon is
 	end component pwm_controller;
 
 
-	--constant FPGA_CLK1_FREQUENCY : natural := 50_000_000;
-
-
 	-- MEMORY MAPPED REGISTERS --
-	--signal hps_led_control_mmr : std_logic_vector(31 downto 0) := x"00000000";
-	--signal base_period_mmr     : std_logic_vector(31 downto 0) := x"00000040"; -- default 1/2 second base period
-	--signal led_reg_mmr         : std_logic_vector(31 downto 0) := x"00000000";
+	signal red_duty_cycle_mmr   : std_logic_vector(31 downto 0) := x"00000000";	
+	signal green_duty_cycle_mmr : std_logic_vector(31 downto 0) := x"00000000";
+	signal blue_duty_cycle_mmr  : std_logic_vector(31 downto 0) := x"00000000";
+	signal period_mmr	    : std_logic_vector(31 downto 0) := x"00000001";
 
 	-- REGISTER TO FABRIC CONVERSION SIGNALS (may be optimized out, but don't care) --
-	--signal hps_led_control_int : boolean;
-	--signal base_period_int     : unsigned(7 downto 0); -- [u8.7]
-	--signal led_reg_int	   : std_logic_vector(7 downto 0);
+	signal red_duty_cycle_int   : unsigned(20 downto 0); -- [u21.20]
+	signal green_duty_cycle_int : unsigned(20 downto 0);	
+	signal blue_duty_cycle_int  : unsigned(20 downto 0);
+	signal period_int	    : unsigned(17 downto 0); -- [u18.12]
 
 begin
-
-	--hps_led_control_int 	<= unsigned(hps_led_control_mmr) > x"00000000"; -- Convert LSB to boolean
-	--base_period_int 	<= unsigned(base_period_mmr(7 downto 0)); -- slice off lower byte of register 
-	--led_reg_int 		<= led_reg_mmr(7 downto 0);   		 -- slice off lower byte of register
-
+	
+	red_duty_cycle_int   <= unsigned(red_duty_cycle_mmr(20 downto 0));	
+	green_duty_cycle_int <= unsigned(green_duty_cycle_mmr(20 downto 0));
+	blue_duty_cycle_int  <= unsigned(blue_duty_cycle_mmr(20 downto 0));
+	period_int	     <= unsigned(period_mmr(17 downto 0));
 
 	-- PWM CONTROLLERS --
 	RED_PWM : component pwm_controller
 		port map (
-			clk => clk,
-			rst => rst,
-			period => period_int,
+			clk        => clk,
+			rst        => rst,
+			period     => period_int,
 			duty_cycle => red_duty_cycle_int,
-			output => red_channel
+			output     => red_channel
 		);	
 	
 	GREEN_PWM : component pwm_controller
 		port map (
-			clk => clk,
-			rst => rst,
-			period => period_int,
+			clk        => clk,
+			rst        => rst,
+			period     => period_int,
 			duty_cycle => green_duty_cycle_int,
-			output => green_channel
+			output     => green_channel
 		);	
 	
 	BLUE_PWM : component pwm_controller
 		port map (
-			clk => clk,
-			rst => rst,
-			period => period_int,
+			clk        => clk,
+			rst        => rst,
+			period     => period_int,
 			duty_cycle => blue_duty_cycle_int,
-			output => blue_channel
+			output     => blue_channel
 		);	
 
 
