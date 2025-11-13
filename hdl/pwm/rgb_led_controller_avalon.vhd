@@ -52,7 +52,7 @@ architecture rgb_led_controller_avalon_arch of rgb_led_controller_avalon is
 	signal red_duty_cycle_mmr   : std_logic_vector(31 downto 0) := x"00000000";	
 	signal green_duty_cycle_mmr : std_logic_vector(31 downto 0) := x"00000000";
 	signal blue_duty_cycle_mmr  : std_logic_vector(31 downto 0) := x"00000000";
-	signal period_mmr	    : std_logic_vector(31 downto 0) := x"00000001";
+	signal period_mmr	    : std_logic_vector(31 downto 0) := x"00000001"; -- Nonzero just to avoid issues
 
 	-- REGISTER TO FABRIC CONVERSION SIGNALS (may be optimized out, but don't care) --
 	signal red_duty_cycle_int   : unsigned(20 downto 0); -- [u21.20]
@@ -103,9 +103,10 @@ begin
 
 		if(rising_edge(clk) and avs_read = '1') then 
 			case(avs_address) is
-				--when "00"   => avs_readdata <= hps_led_control_mmr;
-				--when "01"   => avs_readdata <= base_period_mmr;
-				--when "10"   => avs_readdata <= led_reg_mmr;
+				when "00"   => avs_readdata <= red_duty_cycle_mmr;
+				when "01"   => avs_readdata <= green_duty_cycle_mmr;
+				when "10"   => avs_readdata <= blue_duty_cycle_mmr;
+				when "11"   => avs_readdata <= period_mmr;
 				when others => avs_readdata <= x"00000000";
 			end case;
 		end if;
@@ -119,14 +120,16 @@ begin
 
 	begin
 		if(rst = '1') then
-			--hps_led_control_mmr <= x"00000000";
-			--base_period_mmr	    <= x"00000040";
-			--led_reg_mmr	    <= x"00000000";
+			red_duty_cycle_mmr    <= x"00000000";
+			green_duty_cycle_mmr  <= x"00000000";
+			blue_duty_cycle_mmr   <= x"00000000";
+			period_mmr	      <= x"00000001";
 		elsif(rising_edge(clk) and avs_write = '1') then
 			case(avs_address) is
-				--when "00"   => hps_led_control_mmr <= avs_writedata;
-				--when "01"   => base_period_mmr 	   <= avs_writedata;
-				--when "10"   => led_reg_mmr 	   <= avs_writedata;
+				when "00"   => red_duty_cycle_mmr   <= avs_writedata;
+				when "01"   => green_duty_cycle_mmr <= avs_writedata;
+				when "10"   => blue_duty_cycle_mmr  <= avs_writedata;
+				when "11"   => period_mmr	    <= avs_writedata; 
 				when others => null;
 			end case;
 		end if;
