@@ -30,15 +30,7 @@
          type = "boolean";
       }
    }
-   element jtag_mm1
-   {
-      datum _sortIndex
-      {
-         value = "3";
-         type = "int";
-      }
-   }
-   element led_patterns_avalon_0
+   element rgb_led_controller_avalon_0
    {
       datum _sortIndex
       {
@@ -330,13 +322,13 @@
  <interface name="hps_io" internal="hps.hps_io" type="conduit" dir="end" />
  <interface name="hps_spim0" internal="hps.spim0" />
  <interface name="hps_spim0_sclk_out" internal="hps.spim0_sclk_out" />
- <interface
-   name="led_patterns"
-   internal="led_patterns_avalon_0.export"
-   type="conduit"
-   dir="end" />
  <interface name="memory" internal="hps.memory" type="conduit" dir="end" />
  <interface name="reset" internal="fpga_clk.clk_in_reset" type="reset" dir="end" />
+ <interface
+   name="rgb_led_controller_avalon"
+   internal="rgb_led_controller_avalon_0.export"
+   type="conduit"
+   dir="end" />
  <module name="fpga_clk" kind="clock_source" version="24.1" enabled="1">
   <parameter name="clockFrequency" value="50000000" />
   <parameter name="clockFrequencyKnown" value="true" />
@@ -874,48 +866,24 @@
   <parameter name="use_default_mpu_clk" value="true" />
  </module>
  <module
-   name="jtag_mm1"
-   kind="altera_jtag_avalon_master"
-   version="24.1"
-   enabled="1">
-  <parameter name="AUTO_DEVICE" value="5CSEBA6U23I7" />
-  <parameter name="AUTO_DEVICE_FAMILY" value="Cyclone V" />
-  <parameter name="AUTO_DEVICE_SPEEDGRADE" value="7" />
-  <parameter name="COMPONENT_CLOCK" value="0" />
-  <parameter name="FAST_VER" value="0" />
-  <parameter name="FIFO_DEPTHS" value="2" />
-  <parameter name="PLI_PORT" value="50000" />
-  <parameter name="USE_PLI" value="0" />
- </module>
- <module
-   name="led_patterns_avalon_0"
-   kind="led_patterns_avalon"
+   name="rgb_led_controller_avalon_0"
+   kind="rgb_led_controller_avalon"
    version="1.0"
    enabled="1" />
  <connection
    kind="avalon"
    version="24.1"
    start="hps.h2f_lw_axi_master"
-   end="led_patterns_avalon_0.avalon_slave_0">
+   end="rgb_led_controller_avalon_0.avalon_slave_0">
   <parameter name="arbitrationPriority" value="1" />
   <parameter name="baseAddress" value="0x0000" />
   <parameter name="defaultConnection" value="false" />
  </connection>
- <connection
-   kind="avalon"
-   version="24.1"
-   start="jtag_mm1.master"
-   end="led_patterns_avalon_0.avalon_slave_0">
-  <parameter name="arbitrationPriority" value="1" />
-  <parameter name="baseAddress" value="0x0000" />
-  <parameter name="defaultConnection" value="false" />
- </connection>
- <connection kind="clock" version="24.1" start="fpga_clk.clk" end="jtag_mm1.clk" />
  <connection
    kind="clock"
    version="24.1"
    start="fpga_clk.clk"
-   end="led_patterns_avalon_0.clock" />
+   end="rgb_led_controller_avalon_0.clock" />
  <connection
    kind="clock"
    version="24.1"
@@ -925,12 +893,7 @@
    kind="reset"
    version="24.1"
    start="fpga_clk.clk_reset"
-   end="jtag_mm1.clk_reset" />
- <connection
-   kind="reset"
-   version="24.1"
-   start="fpga_clk.clk_reset"
-   end="led_patterns_avalon_0.reset" />
+   end="rgb_led_controller_avalon_0.reset" />
  <interconnectRequirement for="$system" name="qsys_mm.clockCrossingAdapter" value="HANDSHAKE" />
  <interconnectRequirement for="$system" name="qsys_mm.maxAdditionalLatency" value="1" />
 </system>
