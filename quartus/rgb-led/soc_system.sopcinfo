@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EnsembleReport name="soc_system" kind="soc_system" version="1.0" fabric="QSYS">
  <!-- Format version 24.1 1077 (Future versions may contain additional information.) -->
- <!-- 2025.10.12.12:17:05 -->
+ <!-- 2025.11.13.17:34:38 -->
  <!-- A collection of modules and connections -->
  <parameter name="AUTO_GENERATION_ID">
   <type>java.lang.Integer</type>
-  <value>1760293024</value>
+  <value>1763080477</value>
   <derived>false</derived>
   <enabled>true</enabled>
   <visible>false</visible>
@@ -338,9 +338,9 @@ parameters are a RESULT of the module parameters. -->
    </clockDomainMember>
    <clockDomainMember>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_avalon_0</moduleName>
+    <moduleName>rgb_led_controller_avalon_0</moduleName>
     <slaveName>clock</slaveName>
-    <name>led_patterns_avalon_0.clock</name>
+    <name>rgb_led_controller_avalon_0.clock</name>
    </clockDomainMember>
    <clockDomainMember>
     <isBridge>false</isBridge>
@@ -15997,10 +15997,10 @@ parameters are a RESULT of the module parameters. -->
    </port>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_avalon_0</moduleName>
+    <moduleName>rgb_led_controller_avalon_0</moduleName>
     <slaveName>avalon_slave_0</slaveName>
-    <name>led_patterns_avalon_0.avalon_slave_0</name>
-    <baseAddress>0</baseAddress>
+    <name>rgb_led_controller_avalon_0.avalon_slave_0</name>
+    <baseAddress>324480</baseAddress>
     <span>16</span>
    </memoryBlock>
   </interface>
@@ -41827,10 +41827,10 @@ parameters are a RESULT of the module parameters. -->
    </port>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_avalon_0</moduleName>
+    <moduleName>rgb_led_controller_avalon_0</moduleName>
     <slaveName>avalon_slave_0</slaveName>
-    <name>led_patterns_avalon_0.avalon_slave_0</name>
-    <baseAddress>0</baseAddress>
+    <name>rgb_led_controller_avalon_0.avalon_slave_0</name>
+    <baseAddress>324480</baseAddress>
     <span>16</span>
    </memoryBlock>
   </interface>
@@ -42942,10 +42942,10 @@ parameters are a RESULT of the module parameters. -->
    </memoryBlock>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_avalon_0</moduleName>
+    <moduleName>rgb_led_controller_avalon_0</moduleName>
     <slaveName>avalon_slave_0</slaveName>
-    <name>led_patterns_avalon_0.avalon_slave_0</name>
-    <baseAddress>4280287232</baseAddress>
+    <name>rgb_led_controller_avalon_0.avalon_slave_0</name>
+    <baseAddress>4280611712</baseAddress>
     <span>16</span>
    </memoryBlock>
    <memoryBlock>
@@ -43761,10 +43761,10 @@ parameters are a RESULT of the module parameters. -->
    </memoryBlock>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_avalon_0</moduleName>
+    <moduleName>rgb_led_controller_avalon_0</moduleName>
     <slaveName>avalon_slave_0</slaveName>
-    <name>led_patterns_avalon_0.avalon_slave_0</name>
-    <baseAddress>4280287232</baseAddress>
+    <name>rgb_led_controller_avalon_0.avalon_slave_0</name>
+    <baseAddress>4280611712</baseAddress>
     <span>16</span>
    </memoryBlock>
    <memoryBlock>
@@ -71837,10 +71837,10 @@ parameters are a RESULT of the module parameters. -->
    </port>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_avalon_0</moduleName>
+    <moduleName>rgb_led_controller_avalon_0</moduleName>
     <slaveName>avalon_slave_0</slaveName>
-    <name>led_patterns_avalon_0.avalon_slave_0</name>
-    <baseAddress>0</baseAddress>
+    <name>rgb_led_controller_avalon_0.avalon_slave_0</name>
+    <baseAddress>324480</baseAddress>
     <span>16</span>
    </memoryBlock>
   </interface>
@@ -71907,10 +71907,10 @@ parameters are a RESULT of the module parameters. -->
   </interface>
  </module>
  <module
-   name="led_patterns_avalon_0"
-   kind="led_patterns_avalon"
+   name="rgb_led_controller_avalon_0"
+   kind="rgb_led_controller_avalon"
    version="1.0"
-   path="led_patterns_avalon_0">
+   path="rgb_led_controller_avalon_0">
   <!-- Describes a single module. Module parameters are
 the requested settings for a module instance. -->
   <parameter name="deviceFamily">
@@ -72339,6 +72339,63 @@ parameters are a RESULT of the module parameters. -->
     <role>writedata</role>
    </port>
   </interface>
+  <interface name="export" kind="conduit_end" version="24.1">
+   <!-- The connection points exposed by a module instance for the
+particular module parameters. Connection points and their
+parameters are a RESULT of the module parameters. -->
+   <parameter name="associatedClock">
+    <type>java.lang.String</type>
+    <value>clock</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="associatedReset">
+    <type>java.lang.String</type>
+    <value></value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="deviceFamily">
+    <type>java.lang.String</type>
+    <value>UNKNOWN</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="generateLegacySim">
+    <type>boolean</type>
+    <value>false</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <type>conduit</type>
+   <isStart>false</isStart>
+   <port>
+    <name>blue_channel</name>
+    <direction>Output</direction>
+    <width>1</width>
+    <role>blue_channel</role>
+   </port>
+   <port>
+    <name>green_channel</name>
+    <direction>Output</direction>
+    <width>1</width>
+    <role>green_channel</role>
+   </port>
+   <port>
+    <name>red_channel</name>
+    <direction>Output</direction>
+    <width>1</width>
+    <role>red_channel</role>
+   </port>
+  </interface>
   <interface name="reset" kind="reset_sink" version="24.1">
    <!-- The connection points exposed by a module instance for the
 particular module parameters. Connection points and their
@@ -72382,63 +72439,6 @@ parameters are a RESULT of the module parameters. -->
     <direction>Input</direction>
     <width>1</width>
     <role>reset</role>
-   </port>
-  </interface>
-  <interface name="export" kind="conduit_end" version="24.1">
-   <!-- The connection points exposed by a module instance for the
-particular module parameters. Connection points and their
-parameters are a RESULT of the module parameters. -->
-   <parameter name="associatedClock">
-    <type>java.lang.String</type>
-    <value>clock</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="associatedReset">
-    <type>java.lang.String</type>
-    <value></value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="deviceFamily">
-    <type>java.lang.String</type>
-    <value>UNKNOWN</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="generateLegacySim">
-    <type>boolean</type>
-    <value>false</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <type>conduit</type>
-   <isStart>false</isStart>
-   <port>
-    <name>switches</name>
-    <direction>Input</direction>
-    <width>4</width>
-    <role>switches</role>
-   </port>
-   <port>
-    <name>push_button</name>
-    <direction>Input</direction>
-    <width>1</width>
-    <role>push_button</role>
-   </port>
-   <port>
-    <name>led</name>
-    <direction>Output</direction>
-    <width>8</width>
-    <role>led</role>
    </port>
   </interface>
  </module>
@@ -80427,11 +80427,11 @@ parameters are a RESULT of the module parameters. -->
   <endConnectionPoint>interrupt_sender</endConnectionPoint>
  </connection>
  <connection
-   name="hps_bridges.h2f_lw/led_patterns_avalon_0.avalon_slave_0"
+   name="hps_bridges.h2f_lw/rgb_led_controller_avalon_0.avalon_slave_0"
    kind="avalon"
    version="24.1"
    start="hps_bridges.h2f_lw"
-   end="led_patterns_avalon_0.avalon_slave_0">
+   end="rgb_led_controller_avalon_0.avalon_slave_0">
   <parameter name="arbitrationPriority">
    <type>int</type>
    <value>1</value>
@@ -80442,7 +80442,7 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <parameter name="baseAddress">
    <type>java.math.BigInteger</type>
-   <value>0x0000</value>
+   <value>0x0004f380</value>
    <derived>false</derived>
    <enabled>true</enabled>
    <visible>true</visible>
@@ -80474,15 +80474,15 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <startModule>hps_bridges</startModule>
   <startConnectionPoint>h2f_lw</startConnectionPoint>
-  <endModule>led_patterns_avalon_0</endModule>
+  <endModule>rgb_led_controller_avalon_0</endModule>
   <endConnectionPoint>avalon_slave_0</endConnectionPoint>
  </connection>
  <connection
-   name="jtag_mm1.master/led_patterns_avalon_0.avalon_slave_0"
+   name="jtag_mm1.master/rgb_led_controller_avalon_0.avalon_slave_0"
    kind="avalon"
    version="24.1"
    start="jtag_mm1.master"
-   end="led_patterns_avalon_0.avalon_slave_0">
+   end="rgb_led_controller_avalon_0.avalon_slave_0">
   <parameter name="arbitrationPriority">
    <type>int</type>
    <value>1</value>
@@ -80493,7 +80493,7 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <parameter name="baseAddress">
    <type>java.math.BigInteger</type>
-   <value>0x0000</value>
+   <value>0x0004f380</value>
    <derived>false</derived>
    <enabled>true</enabled>
    <visible>true</visible>
@@ -80525,7 +80525,7 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <startModule>jtag_mm1</startModule>
   <startConnectionPoint>master</startConnectionPoint>
-  <endModule>led_patterns_avalon_0</endModule>
+  <endModule>rgb_led_controller_avalon_0</endModule>
   <endConnectionPoint>avalon_slave_0</endConnectionPoint>
  </connection>
  <connection
@@ -80556,11 +80556,11 @@ parameters are a RESULT of the module parameters. -->
   <endConnectionPoint>clk</endConnectionPoint>
  </connection>
  <connection
-   name="fpga_clk.clk/led_patterns_avalon_0.clock"
+   name="fpga_clk.clk/rgb_led_controller_avalon_0.clock"
    kind="clock"
    version="24.1"
    start="fpga_clk.clk"
-   end="led_patterns_avalon_0.clock">
+   end="rgb_led_controller_avalon_0.clock">
   <parameter name="deviceFamily">
    <type>java.lang.String</type>
    <value>UNKNOWN</value>
@@ -80579,7 +80579,7 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <startModule>fpga_clk</startModule>
   <startConnectionPoint>clk</startConnectionPoint>
-  <endModule>led_patterns_avalon_0</endModule>
+  <endModule>rgb_led_controller_avalon_0</endModule>
   <endConnectionPoint>clock</endConnectionPoint>
  </connection>
  <connection
@@ -80637,11 +80637,11 @@ parameters are a RESULT of the module parameters. -->
   <endConnectionPoint>clk_reset</endConnectionPoint>
  </connection>
  <connection
-   name="fpga_clk.clk_reset/led_patterns_avalon_0.reset"
+   name="fpga_clk.clk_reset/rgb_led_controller_avalon_0.reset"
    kind="reset"
    version="24.1"
    start="fpga_clk.clk_reset"
-   end="led_patterns_avalon_0.reset">
+   end="rgb_led_controller_avalon_0.reset">
   <parameter name="deviceFamily">
    <type>java.lang.String</type>
    <value>UNKNOWN</value>
@@ -80660,7 +80660,7 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <startModule>fpga_clk</startModule>
   <startConnectionPoint>clk_reset</startConnectionPoint>
-  <endModule>led_patterns_avalon_0</endModule>
+  <endModule>rgb_led_controller_avalon_0</endModule>
   <endConnectionPoint>reset</endConnectionPoint>
  </connection>
  <plugin>
@@ -81057,10 +81057,10 @@ parameters are a RESULT of the module parameters. -->
  </plugin>
  <plugin>
   <instanceCount>1</instanceCount>
-  <name>led_patterns_avalon</name>
+  <name>rgb_led_controller_avalon</name>
   <type>com.altera.entityinterfaces.IElementClass</type>
   <subtype>com.altera.entityinterfaces.IModule</subtype>
-  <displayName>led_patterns_avalon</displayName>
+  <displayName>rgb_led_controller_avalon</displayName>
   <version>1.0</version>
  </plugin>
  <plugin>
