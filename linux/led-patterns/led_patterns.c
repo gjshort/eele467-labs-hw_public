@@ -38,3 +38,44 @@ static int led_patterns_remove(struct platform_device *pdev)
 	pr_info("led_patterns_remove\n");
 	return 0;
 }
+
+/*
+* Define the compatible property used for matching devices to this driver,
+* then add our device id structure to the kernel's device table. For a device
+* to be matched with this driver, its device tree node must use the same
+* compatible string as defined here.
+*/
+static const struct of_device_id led_patterns_of_match[] = {
+	{ .compatible = "Short,led_patterns", },
+	{ }
+};
+MODULE_DEVICE_TABLE(of, led_patterns_of_match);
+
+
+/*
+* struct led_patterns_driver - Platform driver struct for the led_patterns driver
+* @probe: Function that's called when a device is found
+* @remove: Function that's called when a device is removed
+* @driver.owner: Which module owns this driver
+* @driver.name: Name of the led_patterns driver
+* @driver.of_match_table: Device tree match table
+*/
+static struct platform_driver led_patterns_driver = {
+	.probe  = led_patterns_probe,
+	.remove = led_patterns_remove,
+	.driver = {
+		.owner = THIS_MODULE,
+		.name  = "led_patterns",
+		.of_match_table = led_patterns_of_match,
+	},
+};
+
+
+module_platform_driver(led_patterns_driver);
+
+MODULE_LICENSE("Dual MIT/GPL");
+MODULE_AUTHOR("Griffin Short");
+MODULE_DESCRIPTION("led_patterns driver");
+
+
+
