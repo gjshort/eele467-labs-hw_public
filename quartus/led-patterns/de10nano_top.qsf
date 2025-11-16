@@ -954,6 +954,8 @@ set_instance_assignment -name GLOBAL_SIGNAL OFF -to u0|hps_0|hps_io|border|hps_s
 set_instance_assignment -name GLOBAL_SIGNAL OFF -to u0|hps_0|hps_io|border|hps_sdram_inst|p0|umemphy|uread_datapath|reset_n_fifo_wraddress[3]
 set_instance_assignment -name ENABLE_BENEFICIAL_SKEW_OPTIMIZATION_FOR_NON_GLOBAL_CLOCKS ON -to u0|hps_0|hps_io|border|hps_sdram_inst
 set_instance_assignment -name PLL_COMPENSATION_MODE DIRECT -to u0|hps_0|hps_io|border|hps_sdram_inst|pll0|fbout
+
+set_global_assignment -name IP_SEARCH_PATHS "c:/users/griff/desktop/msu/eele 467/github/labs-and-homework-gjshort/quartus/led-patterns"
 set_global_assignment -name QIP_FILE soc_system/synthesis/soc_system.qip
 set_global_assignment -name VHDL_FILE de10nano_top.vhd
 set_global_assignment -name VHDL_FILE "../hdl/timed-counter/timed_counter.vhd"
@@ -971,6 +973,5 @@ set_global_assignment -name VHDL_FILE ../hdl/led_patterns/led_output_fsm.vhd
 set_global_assignment -name VHDL_FILE ../hdl/led_patterns/clock_gen.vhd
 set_global_assignment -name SDC_FILE de10nano.sdc
 set_global_assignment -name SIGNALTAP_FILE lab_4_stp.stp
-
-set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 set_global_assignment -name SLD_FILE db/lab_4_stp_auto_stripped.stp
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
