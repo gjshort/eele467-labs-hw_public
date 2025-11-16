@@ -33,10 +33,10 @@ static int led_patterns_probe(struct platform_device *pdev)
 * This function is called when an led patterns devicee is removed or
 * the driver is removed.
 */
-static int led_patterns_remove(struct platform_device *pdev)
+static void led_patterns_remove(struct platform_device *pdev)
 {
 	pr_info("led_patterns_remove\n");
-	return 0;
+	return;
 }
 
 /*
