@@ -129,7 +129,7 @@ static ssize_t led_patterns_write(struct file *file, const char __user *buf,
 	// Get the value from userspace
 	ret = copy_from_user(&val, buf, sizeof(val));
 	if (ret != sizeof(val)) {
-		iowrite32(val, priv->base_add + *offset);
+		iowrite32(val, priv->base_addr + *offset);
 
 		// Increment the file offset by the number of bytes we wrote
 		*offset = *offset + sizeof(val);
