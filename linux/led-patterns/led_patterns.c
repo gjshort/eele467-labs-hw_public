@@ -257,6 +257,55 @@ static void led_patterns_remove(struct platform_device *pdev)
 }
 
 
+/**
+* led_reg_show() - Return the led_reg value to user-space via sysfs.
+* @dev: Device structure for the led_patterns component. This
+* 	device struct is embedded in the led_patterns' platform
+* 	device struct.
+* @attr: Unused.
+* @buf: Buffer that gets returned to user-space.
+*
+* Return: The number of bytes read.
+*/
+static ssize_t led_reg_show(struct device *dev,
+	struct device_attribute *attr, char *buf)
+{
+	u8 led_reg;
+	struct led_patterns_dev *priv = dev_get_drvdata(dev);
+	led_reg = ioread32(priv->led_reg);
+	return scnprintf(buf, PAGE_SIZE, "%u\n", led_reg);
+}
+
+/**
+* led_reg_store() - Store the led_reg value.
+* @dev: Device structure for the led_patterns component. This
+* 	device struct is embedded in the led_patterns' platform
+* 	device struct.
+* @attr: Unused.
+* @buf: Buffer that contains the led_reg value being written.
+* @size: The number of bytes being written.
+*
+* Return: The number of bytes stored.
+*/
+static ssize_t led_reg_store(struct device *dev,
+	struct device_attribute *attr, const char *buf, size_t size)
+{
+	u8 led_reg;
+	int ret;
+	struct led_patterns_dev *priv = dev_get_drvdata(dev);
+	
+	// Parse the string we received as a u8
+	// See https://elixir.bootlin.com/linux/latest/source/lib/kstrtox.c#L289
+	ret = kstrtou8(buf, 0, &led_reg);
+	if (ret < 0) {
+		return ret;
+	}
+	
+	iowrite32(led_reg, priv->led_reg);
+	// Write was successful, so we return the number of bytes we wrote.
+	return size;
+}
+
 // Define sysfs attributes
 static DEVICE_ATTR_RW(hps_led_control);
 static DEVICE_ATTR_RW(base_period);
