@@ -19,6 +19,7 @@
 #define HPS_LED_CONTROL_OFFSET 0
 #define BASE_PERIOD_OFFSET 4
 #define LED_REG_OFFSET 8
+#define SPAN 8
 
 /**
 * struct led_patterns_dev - Private led patterns device struct.
@@ -37,6 +38,60 @@ struct led_patterns_dev {
 	struct miscdevice miscdev;
 	struct mutex lock;
 };
+
+/**
+* led_patterns_read() - Read method for the led_patterns char device
+* @file: Pointer to the char device file struct.
+* @buf: User-space buffer to read the value into.
+* @count: The number of bytes being requested.
+* @offset: The byte offset in the file being read from.
+*
+* Return: On success, the number of bytes written is returned and the
+* offset @offset is advanced by this number. On error, a negative error
+* value is returned.
+*/
+static ssize_t led_patterns_read(struct file *file, char __user *buf,
+				 size_t count, loff_t *offset)
+{
+	size_t ret;
+	u32 val;
+
+	/*
+	 * Get the device's private data from the file struct's private_data
+	 * field. The private_data field is equal to the miscdev field in the
+	 * led_patterns_dev struct. container_of returns the led_patterns_dev
+	 * struct that contains the miscdev in private_data.
+	*/
+	struct led_patterns_dev *priv = container_of(file->private_data,
+						     struct led_patterns_dev, miscdev);
+
+	// Check file offset to make sure we are reading from a valid location
+	if (*offset < 0) {
+		return -EINVAL; // Can't read from negative file position
+	}
+	if (*offset >= SPAN) {
+		return 0; // We can't read from a position past the end of device
+	}
+	if ((*offset % 0x4) != 0) {
+		// Prevent unaligned access
+		pr_warn("led_patterns_read: unaligned access\n");
+		return -EFAULT;
+	}
+
+	val = ioread32(priv->base_addr + *offset);
+
+	// Copy the value to userspace
+	ret = copy_to_user(buf, &val, sizeof(val));
+	if (ret == sizeof(val)) {
+		pr_warn("led_patterns_read: nothing copied\n");
+		return -EFAULT;
+	}
+
+	// Increment the file offset by the number of bytes we read
+	*offset = *offset + sizeof(val);
+
+	return sizeof(val);
+}
 
 /**
 * led_patterns_fops - File operations supported by the
@@ -174,48 +229,7 @@ static struct platform_driver led_patterns_driver = {
 	},
 };
 
-static ssize_t led_patterns_read(struct file *file, char __user *buf,
-				 size_t count, loff_t *offset)
-{
-	size_t ret;
-	u32 val;
 
-	/*
-	 * Get the device's private data from the file struct's private_data
-	 * field. The private_data field is equal to the miscdev field in the
-	 * led_patterns_dev struct. container_of returns the led_patterns_dev
-	 * struct that contains the miscdev in private_data.
-	*/
-	struct led_patterns_dev *priv = container_of(file->private_data,
-						     struct led_patterns_dev, miscdev);
-
-	// Check file offset to make sure we are reading from a valid location
-	if (*offset < 0) {
-		return -EINVAL; // Can't read from negative file position
-	}
-	if (*offset >= SPAN) {
-		return 0; // We can't read from a position past the end of device
-	}
-	if ((*offset % 0x4) != 0) {
-		// Prevent unaligned access
-		pr_warn("led_patterns_read: unaligned access\n");
-		return -EFAULT;
-	}
-
-	val = ioread32(priv->base_addr + *offset);
-
-	// Copy the value to userspace
-	ret = copy_to_user(buf, &val, sizeof(val));
-	if (ret == sizeof(val)) {
-		pr_warn("led_patterns_read: nothing copied\n");
-		return -EFAULT;
-	}
-
-	// Increment the file offset by the number of bytes we read
-	*offset = *offset + sizeof(val);
-
-	return sizeof(val);
-}
 
 
 
