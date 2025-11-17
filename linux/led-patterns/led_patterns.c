@@ -454,6 +454,7 @@ static struct platform_driver led_patterns_driver = {
 		.owner = THIS_MODULE,
 		.name  = "led_patterns",
 		.of_match_table = led_patterns_of_match,
+		.dev_groups = led_patterns_groups,
 	},
 };
 
