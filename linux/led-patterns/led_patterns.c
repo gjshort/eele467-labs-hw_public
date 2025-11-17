@@ -16,10 +16,10 @@
 #include <linux/fs.h>			// copy_to_user, etc.
 
 // led_patterns register offsets (in bytes)
-#define HPS_LED_CONTROL_OFFSET 0
-#define BASE_PERIOD_OFFSET 4
-#define LED_REG_OFFSET 8
-#define SPAN 8
+#define HPS_LED_CONTROL_OFFSET 0x0
+#define BASE_PERIOD_OFFSET 0x04
+#define LED_REG_OFFSET 0x08
+#define SPAN 0x0C
 
 /**
 * struct led_patterns_dev - Private led patterns device struct.
@@ -27,6 +27,8 @@
 * @hps_led_control: Address of the hps_led_control register
 * @base_period: Address of the base_period register
 * @led_reg: Address of the led_reg register
+* @miscdev: miscdevice used to create a character device
+* @lock: mutex used to prevent concurrent writes to memory
 *
 * An led_patterns_dev struct gets created for each led patterns component.
 */
@@ -119,7 +121,7 @@ static ssize_t led_patterns_write(struct file *file, const char __user *buf,
 	if (*offset >= SPAN) {
 		return 0;
 	}
-	if ((*offset %0x4) != 0) {
+	if ((*offset % 0x4) != 0) {
 		pr_warn("led_patterns_write: unaligned access\n");
 		return -EFAULT;
 	}
