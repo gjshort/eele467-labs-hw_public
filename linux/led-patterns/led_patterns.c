@@ -39,6 +39,24 @@ struct led_patterns_dev {
 };
 
 /**
+* led_patterns_fops - File operations supported by the
+* 		      led_patterns driver
+* @owner: The led_patterns driver owns the file operations; this
+* 	  ensures that the driver can't be removed while the
+* 	  character device is still in use.
+* @read: The read function.
+* @write: The write function.
+* @llseek: We use the kernel's default_llseek() function; this allows
+* 	   users to change what position they are writing/reading to/from.
+*/
+static const struct file_operations led_patterns_fops = {
+	.owner = THIS_MODULE,
+	.read = led_patterns_read,
+	.write = led_patterns_write,
+	.llseek = default_llseek,
+};
+
+/**
 * led_patterns_probe() - Initialize device when a match is found
 * @pdev: Platform device structure associated with our led patterns device;
 * pdev is automatically created by the driver core based upon our
@@ -51,6 +69,7 @@ struct led_patterns_dev {
 static int led_patterns_probe(struct platform_device *pdev)
 {
 	struct led_patterns_dev *priv;
+	size_t ret;
 
 	/*
 	* Allocate kernel memory for the led patterns device and
@@ -82,6 +101,19 @@ static int led_patterns_probe(struct platform_device *pdev)
 	iowrite32(1, priv->hps_led_control);
 	iowrite32(0xFF, priv->led_reg);
 
+	// Initialize the misc device parameters
+	priv->miscdev.minor = MISC_DYNAMIC_MINOR;
+	priv->miscdev.name = "led_patterns";
+	priv->miscdev.fops = &led_patterns_fops;
+	priv->miscdev.parent = &pdev->dev;
+
+	// Register the misc device; this creates a char dev at /dev/led_patterns
+	ret = misc_register(&priv->miscdev);
+	if (ret) {
+		pr_err("Failed to register misc device");
+		return ret;
+	}
+
 	// Attach state container to platform device struct
 	// so we can access it outside of this function
 	platform_set_drvdata(pdev, priv);
@@ -91,7 +123,7 @@ static int led_patterns_probe(struct platform_device *pdev)
 }
 
 /**
-* led_patterns_probe() - Remove an led patterns device.
+* led_patterns_remove() - Remove an led patterns device.
 * @pdev: Platform device structure associated with our led patterns device.
 *
 * This function is called when an led patterns devicee is removed or
@@ -104,6 +136,9 @@ static void led_patterns_remove(struct platform_device *pdev)
 
 	// Disable software control mode for fun
 	iowrite32(0, priv->hps_led_control);
+
+	// Deregister the misc device and remove the /dev/led_patterns file
+	misc_deregister(&priv->miscdev);
 
 	pr_info("led_patterns_remove successful\n");
 	return;
