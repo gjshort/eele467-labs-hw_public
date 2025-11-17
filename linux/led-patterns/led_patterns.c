@@ -11,6 +11,11 @@
 #include <linux/mod_devicetable.h> 	// of_device_id, MODULE_DEVICE_TABLE
 #include <linux/io.h>			// iowrite32/ioread32
 
+// led_patterns register offsets (in bytes)
+#define HPS_LED_CONTROL_OFFSET 0
+#define BASE_PERIOD_OFFSET 4
+#define LED_REG_OFFSET 8
+
 /**
 * struct led_patterns_dev - Private led patterns device struct.
 * @base_addr: Pointer to the component's base address
@@ -39,7 +44,43 @@ struct led_patterns_dev {
 */
 static int led_patterns_probe(struct platform_device *pdev)
 {
-	pr_info("led_patterns_probe\n");
+	struct led_patterns_dev *priv;
+
+	/*
+	* Allocate kernel memory for the led patterns device and
+	* set it to 0. GFP_KERNEL specified normal kernel RAM.
+	*/
+	priv = devm_kzalloc(&pdev->dev, sizeof(struct led_patterns_dev, GFP_KERNEL));
+	if (!priv) {
+		pr_err("Failed to allocate memory\n");
+		return -ENOMEM;
+	}
+
+	/*
+	* Request and remap device's memory region. Requesting makes sure nobody
+	* else can use the memory. Memory is remapped into kernel's virtual
+	* address space.
+	*/
+	priv->base_addr = devm_platform_ioremap_resource(pdev, 0);
+	if (IS_ERR(priv->base_addr)) {
+		pr_err("Failed to request/remap platform device resource\n");
+		return PTR_ERR(priv->base_addr);
+	}
+
+	// Set the memory addresses for each register
+	priv->hps_led_control = priv->base_addr + HPS_LED_CONTROL_OFFSET;	
+	priv->base_period = priv->base_addr + BASE_PERIOD_OFFSET;
+	priv->led_reg = priv->base_addr + LED_REG_OFFSET;
+
+	// Enable software control and turn LEDs on for fun
+	iowrite32(1, priv->hps_led_control);
+	iowrite32(0xFF, priv->led_reg);
+
+	// Attach state container to platform device struct
+	// so we can access it outside of this function
+	platform_set_drvdata(pdev, priv);
+
+	pr_info("led_patterns_probe successful\n");
 	return 0;
 }
 
