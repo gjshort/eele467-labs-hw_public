@@ -93,7 +93,13 @@ static int led_patterns_probe(struct platform_device *pdev)
 */
 static void led_patterns_remove(struct platform_device *pdev)
 {
-	pr_info("led_patterns_remove\n");
+	// Get led_patterns private data from platform device
+	struct led_patterns_dev *priv = platform_get_drvdata(pdev);
+
+	// Disable software control mode for fun
+	iowrite32(0, priv->hps_led_control);
+
+	pr_info("led_patterns_remove successful\n");
 	return;
 }
 
