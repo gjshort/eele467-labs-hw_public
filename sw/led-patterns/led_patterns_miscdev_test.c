@@ -24,7 +24,14 @@ void signal_handler(int sig_num)
 	if (sig_num == SIGINT)
 	{
 		if (file != NULL)
-		{
+		{	
+			// Turn on hardware-control mode
+			printf("back to hardware-control mode....\n");
+			uint32_t val = 0x00;
+		    	fseek(file, HPS_LED_CONTROL_OFFSET, SEEK_SET);
+			fwrite(&val, 4, 1, file);
+			fflush(file);
+			
 			fclose(file);
 		}
 		exit(0);
