@@ -156,7 +156,6 @@ static const struct of_device_id led_patterns_of_match[] = {
 };
 MODULE_DEVICE_TABLE(of, led_patterns_of_match);
 
-
 /*
 * struct led_patterns_driver - Platform driver struct for the led_patterns driver
 * @probe: Function that's called when a device is found
@@ -174,6 +173,50 @@ static struct platform_driver led_patterns_driver = {
 		.of_match_table = led_patterns_of_match,
 	},
 };
+
+static ssize_t led_patterns_read(struct file *file, char __user *buf,
+				 size_t count, loff_t *offset)
+{
+	size_t ret;
+	u32 val;
+
+	/*
+	 * Get the device's private data from the file struct's private_data
+	 * field. The private_data field is equal to the miscdev field in the
+	 * led_patterns_dev struct. container_of returns the led_patterns_dev
+	 * struct that contains the miscdev in private_data.
+	*/
+	struct led_patterns_dev *priv = container_of(file->private_data,
+						     struct led_patterns_dev, miscdev);
+
+	// Check file offset to make sure we are reading from a valid location
+	if (*offset < 0) {
+		return -EINVAL; // Can't read from negative file position
+	}
+	if (*offset >= SPAN) {
+		return 0; // We can't read from a position past the end of device
+	}
+	if ((*offset % 0x4) != 0) {
+		// Prevent unaligned access
+		pr_warn("led_patterns_read: unaligned access\n");
+		return -EFAULT;
+	}
+
+	val = ioread32(priv->base_addr + *offset);
+
+	// Copy the value to userspace
+	ret = copy_to_user(buf, &val, sizeof(val));
+	if (ret == sizeof(val)) {
+		pr_warn("led_patterns_read: nothing copied\n");
+		return -EFAULT;
+	}
+
+	// Increment the file offset by the number of bytes we read
+	*offset = *offset + sizeof(val);
+
+	return sizeof(val);
+}
+
 
 
 module_platform_driver(led_patterns_driver);
