@@ -10,6 +10,10 @@
 #include <linux/platform_device.h> 	// Platform device/driver definitions
 #include <linux/mod_devicetable.h> 	// of_device_id, MODULE_DEVICE_TABLE
 #include <linux/io.h>			// iowrite32/ioread32
+#include <linux/mutex.h>		// mutex definitions
+#include <linux/miscdevice.h>		// miscdevice definitions
+#include <linux/types.h>		// data types like u32 and u16
+#include <linux/fs.h>			// copy_to_user, etc.
 
 // led_patterns register offsets (in bytes)
 #define HPS_LED_CONTROL_OFFSET 0
@@ -30,6 +34,8 @@ struct led_patterns_dev {
 	void __iomem *hps_led_control;
 	void __iomem *base_period;
 	void __iomem *led_reg;
+	struct miscdevice miscdev;
+	struct mutex lock;
 };
 
 /**
@@ -50,7 +56,7 @@ static int led_patterns_probe(struct platform_device *pdev)
 	* Allocate kernel memory for the led patterns device and
 	* set it to 0. GFP_KERNEL specified normal kernel RAM.
 	*/
-	priv = devm_kzalloc(&pdev->dev, sizeof(struct led_patterns_dev, GFP_KERNEL));
+	priv = devm_kzalloc(&pdev->dev, sizeof(struct led_patterns_dev), GFP_KERNEL);
 	if (!priv) {
 		pr_err("Failed to allocate memory\n");
 		return -ENOMEM;
