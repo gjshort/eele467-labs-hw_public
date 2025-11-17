@@ -14,6 +14,7 @@
 #include <linux/miscdevice.h>		// miscdevice definitions
 #include <linux/types.h>		// data types like u32 and u16
 #include <linux/fs.h>			// copy_to_user, etc.
+#include <linux/kstrtox.h>		// kstrtou8, etc.
 
 // led_patterns register offsets (in bytes)
 #define HPS_LED_CONTROL_OFFSET 0x0
@@ -255,6 +256,22 @@ static void led_patterns_remove(struct platform_device *pdev)
 	return;
 }
 
+
+// Define sysfs attributes
+static DEVICE_ATTR_RW(hps_led_control);
+static DEVICE_ATTR_RW(base_period);
+static DEVICE_ATTR_RW(led_reg);
+
+// Create attribute group so device core can export attributes
+static struct attribute *led_patterns_attrs[] = {
+	&dev_attr_hps_led_control.attr,
+	&dev_attr_base_period.attr,
+	&dev_attr_led_reg.attr,
+	NULL,
+};
+ATTRIBUTE_GROUPS(led_patterns);
+
+
 /*
 * Define the compatible property used for matching devices to this driver,
 * then add our device id structure to the kernel's device table. For a device
@@ -284,10 +301,6 @@ static struct platform_driver led_patterns_driver = {
 		.of_match_table = led_patterns_of_match,
 	},
 };
-
-
-
-
 
 module_platform_driver(led_patterns_driver);
 
