@@ -9,6 +9,23 @@
 #include <linux/module.h> 		// Kernel module definitions
 #include <linux/platform_device.h> 	// Platform device/driver definitions
 #include <linux/mod_devicetable.h> 	// of_device_id, MODULE_DEVICE_TABLE
+#include <linux/io.h>			// iowrite32/ioread32
+
+/**
+* struct led_patterns_dev - Private led patterns device struct.
+* @base_addr: Pointer to the component's base address
+* @hps_led_control: Address of the hps_led_control register
+* @base_period: Address of the base_period register
+* @led_reg: Address of the led_reg register
+*
+* An led_patterns_dev struct gets created for each led patterns component.
+*/
+struct led_patterns_dev {
+	void __iomem *base_addr;
+	void __iomem *hps_led_control;
+	void __iomem *base_period;
+	void __iomem *led_reg;
+};
 
 /**
 * led_patterns_probe() - Initialize device when a match is found
