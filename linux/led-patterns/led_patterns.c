@@ -361,6 +361,57 @@ static ssize_t hps_led_control_store(struct device *dev,
 	return size;
 }
 
+/**
+* base_period_show() - Return the base_period value to user-space via sysfs.
+* @dev: Device structure for the led_patterns component. This
+* 	device struct is embedded in the led_patterns' platform
+* 	device struct.
+* @attr: Unused.
+* @buf: Buffer that gets returned to user-space.
+*
+* Return: The number of bytes read.
+*/
+static ssize_t base_period_show(struct device *dev,
+	struct device_attribute *attr, char *buf)
+{
+	u8 base_period;
+	struct led_patterns_dev *priv = dev_get_drvdata(dev);
+
+	base_period = ioread32(priv->base_period);
+	
+	return scnprintf(buf, PAGE_SIZE, "%u\n", base_period);
+
+}
+
+/**
+* base_period_store() - Store the base_period value.
+* @dev: Device structure for the led_patterns component. This
+* 	device struct is embedded in the led_patterns' platform
+* 	device struct.
+* @attr: Unused.
+* @buf: Buffer that contains the base_period value being written.
+* @size: The number of bytes being written.
+*
+* Return: The number of bytes stored.
+*/
+static ssize_t base_period_store(struct device *dev,
+	struct device_attribute *attr, const char *buf, size_t size)
+{
+	u8 base_period;
+	size_t ret;
+	struct led_patterns_dev *priv = dev_get_drvdata(dev);
+
+	ret = kstrtou8(buf, 0, &base_period);
+	if (ret < 0) {
+		return ret;
+	}
+
+	iowrite32(base_period, priv->base_period);
+
+	return size;
+
+}
+
 // Define sysfs attributes
 static DEVICE_ATTR_RW(hps_led_control);
 static DEVICE_ATTR_RW(base_period);
