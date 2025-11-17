@@ -306,6 +306,61 @@ static ssize_t led_reg_store(struct device *dev,
 	return size;
 }
 
+/**
+* hps_led_control_show() - Return the hps_led_control value
+* 			   to user-space via sysfs.
+* @dev: Device structure for the led_patterns component. This
+* 	device struct is embedded in the led_patterns' device struct.
+* @attr: Unused.
+* @buf: Buffer that gets returned to user-space.
+*
+* Return: The number of bytes read.
+*/
+static ssize_t hps_led_control_show(struct device *dev,
+	struct device_attribute *attr, char *buf)
+{
+	bool hps_control;
+	
+	// Get the private led_patterns data out of the dev struct
+	struct led_patterns_dev *priv = dev_get_drvdata(dev);
+	
+	hps_control = ioread32(priv->hps_led_control);
+	
+	return scnprintf(buf, PAGE_SIZE, "%u\n", hps_control);
+}
+
+/**
+* hps_led_control_store() - Store the hps_led_control value.
+* @dev: Device structure for the led_patterns component. This
+* 	device struct is embedded in the led_patterns'
+* 	platform device struct.
+* @attr: Unused.
+* @buf: Buffer that contains the hps_led_control value being written.
+* @size: The number of bytes being written.
+*
+* Return: The number of bytes stored.
+*/
+static ssize_t hps_led_control_store(struct device *dev,
+	struct device_attribute *attr, const char *buf, size_t size)
+{
+	bool hps_control;
+	int ret;
+	struct led_patterns_dev *priv = dev_get_drvdata(dev);
+	
+	// Parse the string we received as a bool
+	// See https://elixir.bootlin.com/linux/latest/source/lib/kstrtox.c#L289
+	ret = kstrtobool(buf, &hps_control);
+	if (ret < 0) {
+		// kstrtobool returned an error
+		return ret;
+	}
+	
+	iowrite32(hps_control, priv->hps_led_control);
+	
+	// Write was successful, so we return the number of bytes we wrote.
+	return size;
+}
+
 // Define sysfs attributes
 static DEVICE_ATTR_RW(hps_led_control);
 static DEVICE_ATTR_RW(base_period);
