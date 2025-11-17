@@ -10,9 +10,40 @@
 #define BASE_PERIOD_OFFSET 0x4
 #define LED_REG_OFFSET 0x08
 
+FILE *file;
+
+/**
+* signal_handler() - defines behavior upoin signal interrupt from OS
+* @sig_num: code associated with the signal
+*
+* Main use of this handler is for Ctrl-C catch for a graceful exit.
+*
+*/
+void signal_handler(int sig_num)
+{
+	if (sig_num == SIGINT)
+	{
+		if (file != NULL)
+		{
+			fclose(file);
+		}
+		exit(0);
+	}
+}
 
 int main () {
-	FILE *file;
+
+	// Wrap program in Ctrl-C catch
+	struct sigaction act;
+	act.sa_handler = &signal_handler;
+	sigemptyset(&act.sa_mask);
+	act.sa_flags = 0;
+
+	if (sigaction(SIGINT, &act, NULL) == -1)
+	{
+		fprintf(stderr, "Failed to setup sigaction for SIGINT.\n");
+	}
+	
 	size_t ret;	
 	uint32_t val;
 
@@ -54,7 +85,7 @@ int main () {
 	// We need to "flush" so the OS finishes writing to the file before our code continues.
 	fflush(file);
 	
-	while (true) 
+	while (1) 
 	{					
 		val = 0x55;
 	    	ret = fseek(file, LED_REG_OFFSET, SEEK_SET);
