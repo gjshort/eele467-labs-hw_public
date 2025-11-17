@@ -94,6 +94,60 @@ static ssize_t led_patterns_read(struct file *file, char __user *buf,
 }
 
 /**
+* led_patterns_write() - Write method for the led_patterns char device
+* @file: Pointer to the char device file struct.
+* @buf: User-space buffer to read the value from.
+* @count: The number of bytes being written.
+* @offset: The byte offset in the file being written to.
+*
+* Return: On success, the number of bytes written is returned and the
+* offset @offset is advanced by this number. On error, a negative error
+* value is returned.
+*/
+static ssize_t led_patterns_write(struct file *file, const char __user *buf,
+				  size_t count, loff_t *offset)
+{
+	size_t ret;
+	u32 val;
+
+	struct led_patterns_dev *priv = container_of(file->private_data,
+						     struct led_patterns_dev, miscdev);
+
+	if (*offset < 0) {
+		return -EINVAL;
+	}
+	if (*offset >= SPAN) {
+		return 0;
+	}
+	if ((*offset %0x4) != 0) {
+		pr_warn("led_patterns_write: unaligned access\n");
+		return -EFAULT;
+	}
+
+	mutex_lock(&priv->lock);
+
+	// Get the value from userspace
+	ret = copy_from_user(&val, buf, sizeof(val));
+	if (ret != sizeof(val)) {
+		iowrite32(val, priv->base_add + *offset);
+
+		// Increment the file offset by the number of bytes we wrote
+		*offset = *offset + sizeof(val);
+
+		// Return the number of bytes we wrote
+		ret = sizeof(val);
+	}
+	else {
+		pr_warn("led_patterns_write: nothing copied from userspace\n");
+		ret = -EFAULT;
+	}
+
+	mutex_unlock(&priv->lock);
+	return ret;
+
+}
+
+/**
 * led_patterns_fops - File operations supported by the
 * 		      led_patterns driver
 * @owner: The led_patterns driver owns the file operations; this
