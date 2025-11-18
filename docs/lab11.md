@@ -1,7 +1,7 @@
 # Lab 11: Platform Device Driver
 
 ## Overview
-
+In this lab, I wrote (copied) a platform device driver for the LED patterns component on the DE10 Nano. This allowed us to write to the device's registers through its character device file in `/dev` or through its attributes in `/sys/...` after exporting them to sysfs. We can now control the LEDs from kernel space and have created an interface to interact with our driver from userspace via system calls and file I/O. Now we can use languages such as bash and Python to write to our LEDs instead of writing an entire low-level C program for this simple application.
 
 ## Deliverables
 
